@@ -1,0 +1,29 @@
+# Rebuilds the Netlify site on a schedule so build-time data (patch list) stays fresh.
+# Setup: create a build hook in Netlify (Site configuration > Build & deploy > Build hooks)
+# and save its URL as the repository secret NETLIFY_BUILD_HOOK.
+
+name: Scheduled Netlify rebuild
+
+on:
+  schedule:
+    # Twice a day (UTC). GGG usually posts patches during NZ daytime / US evening.
+    - cron: "0 3,15 * * *"
+  workflow_dispatch: # "Run workflow" button for patch days
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Netlify build hook
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::error::NETLIFY_BUILD_HOOK secret is not set. See the setup note at the top of this file."
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST -d '{}' \
+            "$NETLIFY_BUILD_HOOK?trigger_title=Scheduled+patch+data+refresh"

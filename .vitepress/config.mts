@@ -11,10 +11,16 @@ export default defineConfig({
     },
     nav: [
       { text: "Home", link: "/" },
+      { text: "Patches", link: "/patches/" },
       { text: "FAQ", link: "/faq/faq" },
       // { text: "Guides", link: "/guides/crafting-basics" },
     ],
     sidebar: [
+      {
+        text: "Game Updates",
+        collapsed: false,
+        items: [{ text: "Patch History", link: "/patches/" }],
+      },
       {
         text: "Resources & Tips",
         collapsed: false,
