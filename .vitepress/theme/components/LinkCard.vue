@@ -1,14 +1,19 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
     title: String,
     desc: String,
     link: String,
     icon: { type: String, default: '📝' }
 })
+
+// Only open off-site links in a new tab
+const isExternal = computed(() => /^https?:\/\//.test(props.link ?? ''))
 </script>
 
 <template>
-    <a :href="link" target="_blank" class="link-card">
+    <a :href="link" :target="isExternal ? '_blank' : undefined" :rel="isExternal ? 'noopener' : undefined" class="link-card">
         <div class="card-icon">{{ icon }}</div>
         <div class="card-content">
             <h4 class="card-title">{{ title }}</h4>

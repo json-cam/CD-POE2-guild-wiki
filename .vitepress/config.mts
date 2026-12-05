@@ -1,17 +1,8 @@
 import { defineConfig } from "vitepress";
-import { Vite } from "vitest/node";
 
 // https://vitepress.dev/reference/site-config
-export default {
+export default defineConfig({
   title: "Slightly Overcapped Hub",
-  Vite: {
-    sr: {
-      noExternal: ["jsdom"],
-    },
-    optimizeDeps: {
-      include: ["jsdom"],
-    },
-  },
   description:
     "Slightly Overcapped Resource Hub, for all things related to Path of Exile 2.",
   themeConfig: {
@@ -61,4 +52,4 @@ export default {
     ],
     socialLinks: [{ icon: "discord", link: "https://discord.gg/yourlink" }],
   },
-};
+});

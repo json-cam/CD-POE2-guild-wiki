@@ -6,9 +6,3 @@
 [build.environment]
   # Ensures Netlify uses a modern version of Bun
   BUN_VERSION = "latest"
-
-[[redirects]]
-  # This fixes the "refreshing a page gives 404" issue with clean URLs
-  from = "/*"
-  to = "/index.html"
-  status = 200

@@ -30,5 +30,5 @@ Building a powerful ladder character takes time and practice. By choosing a clas
 
 ## Additional Resources
 
-- [Path of Exile Official Forums](https://www.pathofexile.com/forums)
-- [Path of Exile Wiki](https://pathofexile.gamepedia.com/)
+- [Path of Exile Official Forums](https://www.pathofexile.com/forum)
+- [Path of Exile 2 Wiki](https://www.poe2wiki.net/)
