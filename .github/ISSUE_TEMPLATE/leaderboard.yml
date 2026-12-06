@@ -1,3 +1,4 @@
+# Text inputs only: GitHub pre-fills text fields from the submit page's link, but not dropdowns.
 name: Leaderboard submission
 description: Add or update a character on the guild leaderboard
 title: "[Leaderboard] "
@@ -19,11 +20,12 @@ body:
       label: Character name
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: class
     attributes:
       label: Class
-      options: [Warrior, Ranger, Huntress, Witch, Sorceress, Mercenary, Monk, Druid, Duelist, Shadow]
+      description: Warrior, Ranger, Huntress, Witch, Sorceress, Mercenary, Monk, Druid, Duelist or Shadow
+      placeholder: Huntress
     validations:
       required: true
   - type: input
@@ -44,11 +46,12 @@ body:
       placeholder: "2026-12-20"
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: mode
     attributes:
       label: League type
-      options: [Softcore, Hardcore, SSF, HC SSF]
+      description: Softcore, Hardcore, SSF or HC SSF
+      placeholder: Softcore
     validations:
       required: true
   - type: input

@@ -77,7 +77,7 @@ Phase 1 is a data-file leaderboard rendered at build time, with no API and no ba
 - Data flow: `data/leaderboard/*.json` → `leaderboard.data.ts` (reads files) → `leaderboard.ts` (`parseLeagues` validates and throws on any error) → `Leaderboard.vue`.
 - Invalid data fails the build with file, entry and field in the message. Unknown fields are errors, so typos get caught.
 - `CLASSES` in `leaderboard.ts` must be updated when a league adds ascendancies; check poe2wiki.net's Character class page. The screenshot parser uses the same list.
-- Submissions: `/leaderboard/submit` reads a character card screenshot with tesseract.js **in the browser** (nothing is uploaded), pre-fills a form, and the member picks the league type (never guessed from the image). Output: a pre-filled GitHub issue (`.github/ISSUE_TEMPLATE/leaderboard.yml`; URL params must match its field ids), Discord text, or a JSON entry for maintainers.
+- Submissions: `/leaderboard/submit` reads a character card screenshot with tesseract.js **in the browser** (nothing is uploaded), pre-fills a form, and the member picks the league type (never guessed from the image). Output: a pre-filled GitHub issue (`.github/ISSUE_TEMPLATE/leaderboard.yml`; URL params must match its field ids, and those fields must be text inputs because GitHub doesn't pre-fill dropdowns; `issueForm.test.ts` checks both), Discord text, or a JSON entry for maintainers.
 - OCR parsing anchors on the `Level <n> <class or ascendancy>` line: name above, league below. Upscaling made portrait noise worse, so images are read at original size.
 
 ## Known issues
