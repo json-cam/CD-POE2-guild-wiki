@@ -26,18 +26,28 @@ features:
     link: /crafting/index
 ---
 
+<script setup>
+import { data } from './.vitepress/theme/patches.data.ts'
+</script>
+
 ## 📝 Latest PoE2 Patch Notes
 
-<LinkCard 
-  title="0.4.0e Patch Notes" 
-  desc="Hotfix for Ranger skill visual bugs and Act 2 balance changes."
-  link="https://www.pathofexile.com/forum/view-thread/3911322"
-  icon="⚖️"
-/>
+<PatchList :patches="data.patches" :limit="5">
+  <LinkCard
+    title="Official Patch Notes Forum"
+    desc="Couldn't load the latest patches. Check GGG's patch notes forum directly."
+    link="https://www.pathofexile.com/forum/view-forum/2212"
+    icon="⚖️"
+  />
+</PatchList>
 
-<LinkCard 
-  title="Official PoE2 Website" 
+[Full patch history →](/patches/)
+
+<LinkCard
+  title="Official PoE2 Website"
   desc="The main hub for all news and media directly from GGG."
   link="https://pathofexile2.com"
   icon="🌐"
 />
+
+<small>Patch data from <a href="https://www.poe2wiki.net/wiki/Version_history" target="_blank" rel="noopener">poe2wiki.net</a> (CC BY-NC-SA 3.0), refreshed twice a day. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</small>

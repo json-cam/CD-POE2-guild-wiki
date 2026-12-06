@@ -19,7 +19,7 @@ First things first: Go to Steam and purchase the Lossless Scaling App (it's only
 
 ## Additional Resources
 
-- [Lossless Scaling App GitHub Repository](https://github.com/BSabbott/Ryujinx)
-- [Path of Exile Official Forums](https://www.pathofexile.com/forums)
+- [Lossless Scaling on Steam](https://store.steampowered.com/app/993090/Lossless_Scaling/)
+- [Path of Exile Official Forums](https://www.pathofexile.com/forum)
 
 ###### Author - DavisWorks

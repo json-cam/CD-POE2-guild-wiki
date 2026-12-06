@@ -1,6 +1,8 @@
 {
   "type": "module",
   "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/coverage-v8": "^4.0.18",
     "@vitest/ui": "^4.0.18",
     "@vue/test-utils": "^2.4.6",
     "fast-check": "^4.5.3",
@@ -17,7 +19,7 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "jsdom": "^28.0.0",
+    "tesseract.js": "^6.0.1",
     "vue-pdf-embed": "^2.1.3"
   }
 }

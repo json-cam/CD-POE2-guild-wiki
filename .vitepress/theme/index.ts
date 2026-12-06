@@ -1,8 +1,12 @@
 import DefaultTheme from "vitepress/theme";
 import { h } from "vue";
 import ComingSoon from "./components/ComingSoon.vue";
+import Leaderboard from "./components/Leaderboard.vue";
 import LinkCard from "./components/LinkCard.vue";
+import PatchHistory from "./components/PatchHistory.vue";
+import PatchList from "./components/PatchList.vue";
 import PdfDoc from "./components/PdfDoc.vue";
+import SubmitCharacter from "./components/SubmitCharacter.vue";
 import VideoCard from "./components/VideoCard.vue";
 
 export default {
@@ -14,8 +18,12 @@ export default {
     });
   },
   enhanceApp({ app }) {
+    app.component("Leaderboard", Leaderboard);
     app.component("LinkCard", LinkCard);
+    app.component("PatchHistory", PatchHistory);
+    app.component("PatchList", PatchList);
     app.component("PdfDoc", PdfDoc);
+    app.component("SubmitCharacter", SubmitCharacter);
     app.component("VideoCard", VideoCard);
   },
 };
