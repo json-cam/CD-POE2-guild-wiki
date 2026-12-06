@@ -1,6 +1,25 @@
 # Guild Leaderboard: Phase 1 Plan
 
-Status: planning, no code written yet.
+Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `/leaderboard/` but hidden (no nav/sidebar link, `search: false`) and shows sample data.
+
+## Decisions (2026-12-05)
+
+- Level board only at launch; race boards later (milestones are already validated).
+- Ties: earliest `levelReachedAt` wins; exact ties share a rank (1, 1, 3). Ranks are recomputed after filters.
+- One entry per character: alts and multiple modes allowed.
+- Default view: all modes, with mode and class filters.
+- Hidden with sample data until the 1.0 league starts (2026-12-11).
+- Submissions: Discord template on the page, plus a GitHub issue form (`.github/ISSUE_TEMPLATE/leaderboard.yml`). PoB link encouraged, not required.
+- Screenshot submit page (`/leaderboard/submit`): in-browser OCR (tesseract.js) pre-fills the form from the character card; league name is read from the image, league type is always chosen by the member. Screenshots are proof only; OCR doesn't verify them, so a maintainer still reviews every entry.
+
+## Launch checklist
+
+1. Add `data/leaderboard/<league>.json` for the 1.0 league with real, opt-in entries; delete `sample-league.json`.
+2. In `leaderboard/index.md` and `leaderboard/submit.md`, remove `search: false`.
+   Test the submit page with a few real screenshots first (full-screen character select, unascended, HC/SSF) and check the GitHub issue form pre-fills the dropdowns.
+3. Add the page to `nav` and `sidebar` in `.vitepress/config.mts`, and a home feature card in `index.md`.
+4. Replace the placeholder Discord link in `config.mts` (the page tells members to post in `#leaderboard`).
+5. Create a `leaderboard` label on GitHub so issue-form submissions are tagged.
 
 ## Goal
 
@@ -122,13 +141,11 @@ Vitest is already set up, so we add tests for:
 
 User accounts, self-service editing, automatic sync from GGG, history charts. These come in Phase 2 and 3.
 
+## Ideas for later
+
+- GitHub Action that turns an approved submission issue into a PR editing the league JSON.
+- Claude vision in that Action if Tesseract struggles with messy full-screen screenshots (needs an API key secret).
+
 ## Open questions
 
-- [ ] Which boards at launch: level only, or races too?
-- [ ] Submission channel: Discord, GitHub issue form, or both?
-- [ ] Is a PoB link required as proof, or just encouraged?
-- [ ] Public page, or hidden from nav and shared by link only?
-- [ ] Current league name and start date for the first data file.
-- [ ] Ties: shared rank (1, 1, 3) or unique rank (1, 2, 3) broken by `levelReachedAt` then name?
-- [ ] Can one player have several entries (alts, different modes)?
-- [ ] Default level board: all modes mixed, or softcore only?
+All Phase 1 questions are answered (see Decisions). Still to confirm: the 1.0 league name, once GGG announces it.
