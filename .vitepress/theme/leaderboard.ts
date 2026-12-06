@@ -236,3 +236,72 @@ export function lastUpdated(league: League): string | null {
 export function classLabel(e: Pick<Entry, "class" | "ascendancy">): string {
   return e.ascendancy ? `${e.ascendancy} (${e.class})` : e.class;
 }
+
+// ---------- editing (maintainer tooling) ----------
+
+export interface UpsertResult {
+  league: League; // new league object; the input is not modified
+  action: "added" | "updated" | "unchanged";
+  entry: Entry; // the entry as saved
+  before?: Entry; // previous version, when updated or unchanged
+  warnings: string[];
+}
+
+const sameEntry = (a: Entry, b: Entry) =>
+  JSON.stringify({ ...a, updatedAt: "" }) === JSON.stringify({ ...b, updatedAt: "" });
+
+// Adds a submission, or updates the existing entry for the same character (names are unique in-game).
+// On update: keeps the id and milestones, keeps the PoB link if none was sent, and keeps the
+// earlier levelReachedAt when the level hasn't changed.
+export function upsertEntry(league: League, incoming: Entry): UpsertResult {
+  const warnings: string[] = [];
+  const index = league.entries.findIndex((e) => e.character.toLowerCase() === incoming.character.toLowerCase());
+
+  if (index === -1) {
+    // Keep ids unique even if two names slugify the same way
+    const ids = new Set(league.entries.map((e) => e.id));
+    let id = incoming.id;
+    for (let n = 2; ids.has(id); n++) id = `${incoming.id}-${n}`;
+    const entry = { ...incoming, id };
+    return { league: { ...league, entries: [...league.entries, entry] }, action: "added", entry, warnings };
+  }
+
+  const before = league.entries[index];
+  if (before.player !== incoming.player) {
+    warnings.push(`Player changes from "${before.player}" to "${incoming.player}". Is this the same person?`);
+  }
+  if (incoming.level < before.level) {
+    warnings.push(`Level goes down from ${before.level} to ${incoming.level}.`);
+  }
+  if (before.class !== incoming.class) {
+    warnings.push(`Class changes from ${before.class} to ${incoming.class}, which isn't possible in-game.`);
+  }
+
+  const entry: Entry = {
+    ...before,
+    player: incoming.player,
+    class: incoming.class,
+    ...(incoming.ascendancy || before.ascendancy ? { ascendancy: incoming.ascendancy ?? before.ascendancy } : {}),
+    level: incoming.level,
+    levelReachedAt:
+      incoming.level === before.level && before.levelReachedAt < incoming.levelReachedAt
+        ? before.levelReachedAt
+        : incoming.levelReachedAt,
+    mode: incoming.mode,
+    ...(incoming.pobLink || before.pobLink ? { pobLink: incoming.pobLink ?? before.pobLink } : {}),
+    updatedAt: incoming.updatedAt,
+  };
+
+  if (sameEntry(entry, before)) {
+    return { league, action: "unchanged", entry: before, before, warnings };
+  }
+  const entries = [...league.entries];
+  entries[index] = entry;
+  return { league: { ...league, entries }, action: "updated", entry, before, warnings };
+}
+
+// Matches a league by name, ignoring case and spacing
+export function findLeagueByName<T extends { league: League }>(leagues: T[], name: string): T | undefined {
+  const key = name.toLowerCase().replace(/\s+/g, " ").trim();
+  return leagues.find((l) => l.league.league.toLowerCase().replace(/\s+/g, " ").trim() === key);
+}

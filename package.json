@@ -17,7 +17,8 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
-    "patches:update": "bun scripts/update-patches.ts"
+    "patches:update": "bun scripts/update-patches.ts",
+    "leaderboard:add": "bun scripts/leaderboard-add.ts"
   },
   "dependencies": {
     "tesseract.js": "^6.0.1",

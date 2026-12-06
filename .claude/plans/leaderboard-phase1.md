@@ -12,6 +12,13 @@ Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `
 - Submissions: Discord template on the page, plus a GitHub issue form (`.github/ISSUE_TEMPLATE/leaderboard.yml`). PoB link encouraged, not required.
 - Screenshot submit page (`/leaderboard/submit`): in-browser OCR (tesseract.js) pre-fills the form from the character card; league name is read from the image, league type is always chosen by the member. Screenshots are proof only; OCR doesn't verify them, so a maintainer still reviews every entry.
 
+## Maintainer workflow
+
+1. A member submits via `/leaderboard/submit` (or the issue form directly); the issue gets the `leaderboard` label.
+2. Check the screenshot proof in the issue.
+3. Run `bun run leaderboard:add <issue>`, review the change and warnings, answer `y`.
+4. Commit with the suggested message (includes `Closes #<issue>`) and push. Netlify rebuilds and the issue closes.
+
 ## Launch checklist
 
 1. Add `data/leaderboard/<league>.json` for the 1.0 league with real, opt-in entries; delete `sample-league.json`.
@@ -143,7 +150,7 @@ User accounts, self-service editing, automatic sync from GGG, history charts. Th
 
 ## Ideas for later
 
-- GitHub Action that turns an approved submission issue into a PR editing the league JSON.
+- GitHub Action that turns an approved submission issue into a PR editing the league JSON: run `bun run leaderboard:add <issue> --yes` and open a PR (needs Actions, currently blocked by the account billing lock).
 - Claude vision in that Action if Tesseract struggles with messy full-screen screenshots (needs an API key secret).
 
 ## Open questions
