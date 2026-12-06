@@ -5,8 +5,8 @@
 #
 # Setup: create a build hook in Netlify (Site configuration > Build & deploy > Build hooks)
 # and save its URL as the repository secret NETLIFY_BUILD_HOOK.
-# Note: the wiki may block GitHub's runners like it blocks Netlify. If the refresh step
-# fails, run `bun run patches:update` locally and commit the result instead.
+# GitHub's runners can reach the wiki (verified 2026-12-06), unlike Netlify's build servers.
+# If the refresh step ever fails, run `bun run patches:update` locally and commit the result.
 
 name: Refresh patch data
 
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: oven-sh/setup-bun@v2
 
