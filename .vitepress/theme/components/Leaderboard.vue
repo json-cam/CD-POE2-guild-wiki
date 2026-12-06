@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { CLASSES, MODES, MODE_LABEL, classLabel, filterEntries, lastUpdated, rankEntries } from '../leaderboard'
+import { CLASSES, MODES, MODE_LABEL, filterEntries, lastUpdated, rankEntries } from '../leaderboard'
 
 const props = defineProps({
     // Validated leagues, active first (see leaderboard.data.ts)
@@ -71,8 +71,10 @@ const MEDAL = { 1: 'gold', 2: 'silver', 3: 'bronze' }
                     <thead>
                         <tr>
                             <th class="rank">#</th>
+                            <th class="image"><span class="sr-only">Screenshot</span></th>
                             <th>Character</th>
                             <th>Class</th>
+                            <th>Ascendancy</th>
                             <th class="level">Level</th>
                             <th class="hide-sm">Mode</th>
                             <th class="hide-sm">Build</th>
@@ -81,11 +83,23 @@ const MEDAL = { 1: 'gold', 2: 'silver', 3: 'bronze' }
                     <tbody>
                         <tr v-for="e in rows" :key="e.id" :class="MEDAL[e.rank]">
                             <td class="rank"><span class="rank-badge">{{ e.rank }}</span></td>
+                            <td class="image">
+                                <a v-if="e.image" :href="e.image" target="_blank" rel="noopener"
+                                    :title="`Open ${e.character}'s screenshot`">
+                                    <img :src="e.image" :alt="`Screenshot of ${e.character}`" class="thumb"
+                                        loading="lazy" />
+                                </a>
+                                <span v-else class="thumb placeholder" aria-hidden="true">{{ e.class[0] }}</span>
+                            </td>
                             <td>
                                 <div class="character">{{ e.character }}</div>
                                 <div class="player">{{ e.player }}</div>
                             </td>
-                            <td>{{ classLabel(e) }}</td>
+                            <td>{{ e.class }}</td>
+                            <td>
+                                <span v-if="e.ascendancy">{{ e.ascendancy }}</span>
+                                <span v-else class="muted" title="Not ascended yet">–</span>
+                            </td>
                             <td class="level">{{ e.level }}</td>
                             <td class="hide-sm">{{ MODE_LABEL[e.mode] }}</td>
                             <td class="hide-sm">
@@ -94,7 +108,7 @@ const MEDAL = { 1: 'gold', 2: 'silver', 3: 'bronze' }
                             </td>
                         </tr>
                         <tr v-if="!rows.length">
-                            <td colspan="6" class="empty">No characters match these filters.</td>
+                            <td colspan="8" class="empty">No characters match these filters.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -209,6 +223,44 @@ tr {
 .level {
     font-weight: bold;
     color: var(--vp-c-text-1);
+}
+
+/* Screenshot thumbnail: crops to the left of the card, where the portrait is */
+.image {
+    width: 1%;
+    padding-right: 0 !important;
+}
+
+.thumb {
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--vp-c-divider);
+    object-fit: cover;
+    object-position: left center;
+    transition: border-color 0.2s ease;
+}
+
+a:hover .thumb {
+    border-color: var(--vp-c-brand);
+}
+
+.thumb.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-2);
+    font-weight: bold;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
 }
 
 .character {

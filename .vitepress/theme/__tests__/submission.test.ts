@@ -210,9 +210,24 @@ describe("parseIssueBody", () => {
         league: "Forbidden Rites",
         levelReachedAt: "2026-12-05",
         pobLink: "",
+        image: "https://github.com/user-attachments/assets/be29757f",
       },
       hasProofImage: true,
     });
+  });
+
+  it("takes the first proof image, from an <img> tag or markdown, https only", () => {
+    const withProof = (proof: string) => parseIssueBody(ISSUE_BODY.replace(/<img[^>]*>/, proof)).submission.image;
+    expect(withProof('<img src="https://x/1.png" /> <img src="https://x/2.png" />')).toBe("https://x/1.png");
+    expect(withProof("![shot](https://x/y.png)")).toBe("https://x/y.png");
+    expect(withProof('<img src="http://x/insecure.png" />')).toBe("");
+    expect(withProof("_No response_")).toBe("");
+  });
+
+  it("toEntry carries the image into the entry", () => {
+    const entry = toEntry(parseIssueBody(ISSUE_BODY).submission, "2026-12-06");
+    expect(entry.image).toBe("https://github.com/user-attachments/assets/be29757f");
+    expect(Object.keys(entry).slice(-2)).toEqual(["image", "updatedAt"]);
   });
 
   it("round-trips through toEntry into a valid entry", () => {
