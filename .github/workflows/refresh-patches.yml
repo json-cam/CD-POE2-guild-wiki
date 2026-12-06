@@ -1,0 +1,71 @@
+# Keeps patch data fresh:
+# 1. Tries to refresh data/patches.json from poe2wiki.net. If it changed, commits it,
+#    and that push makes Netlify rebuild.
+# 2. Otherwise triggers a Netlify rebuild via build hook, so newer Steam posts still appear.
+#
+# Setup: create a build hook in Netlify (Site configuration > Build & deploy > Build hooks)
+# and save its URL as the repository secret NETLIFY_BUILD_HOOK.
+# Note: the wiki may block GitHub's runners like it blocks Netlify. If the refresh step
+# fails, run `bun run patches:update` locally and commit the result instead.
+
+name: Refresh patch data
+
+on:
+  schedule:
+    # Twice a day (UTC). GGG usually posts patches during NZ daytime / US evening.
+    - cron: "0 3,15 * * *"
+  workflow_dispatch: # "Run workflow" button for patch days
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-patches
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Refresh snapshot from the wiki
+        id: wiki
+        continue-on-error: true
+        run: bun run patches:update
+
+      - name: Commit snapshot if it changed
+        id: commit
+        run: |
+          if git diff --quiet -- data/patches.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Snapshot unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/patches.json
+            git commit -m "Refresh patch data snapshot"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Netlify rebuild (no snapshot change)
+        if: steps.commit.outputs.changed == 'false'
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::warning::NETLIFY_BUILD_HOOK secret is not set, skipping rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST -d '{}' \
+            "$NETLIFY_BUILD_HOOK?trigger_title=Scheduled+patch+data+refresh"
+
+      - name: Flag a blocked wiki refresh
+        if: steps.wiki.outcome == 'failure'
+        run: echo "::warning::Wiki refresh failed (likely blocked). Run 'bun run patches:update' locally and commit."
