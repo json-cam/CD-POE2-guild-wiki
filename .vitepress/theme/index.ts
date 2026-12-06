@@ -1,6 +1,7 @@
 import DefaultTheme from "vitepress/theme";
 import { h } from "vue";
 import ComingSoon from "./components/ComingSoon.vue";
+import Leaderboard from "./components/Leaderboard.vue";
 import LinkCard from "./components/LinkCard.vue";
 import PatchHistory from "./components/PatchHistory.vue";
 import PatchList from "./components/PatchList.vue";
@@ -16,6 +17,7 @@ export default {
     });
   },
   enhanceApp({ app }) {
+    app.component("Leaderboard", Leaderboard);
     app.component("LinkCard", LinkCard);
     app.component("PatchHistory", PatchHistory);
     app.component("PatchList", PatchList);
