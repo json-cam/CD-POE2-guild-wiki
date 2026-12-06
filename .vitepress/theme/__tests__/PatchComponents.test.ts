@@ -51,6 +51,25 @@ describe("PatchList", () => {
     expect(w.find(".meta").text()).toMatch(/ago|in \d+ days|today|tomorrow|yesterday/);
   });
 
+  it("shows Steam-only posts with their title and a New badge", () => {
+    const steamPost = {
+      ...patches[1],
+      version: "",
+      title: "Forbidden Rites Patch Notes",
+      source: "steam" as const,
+      wikiUrl: "https://store.steampowered.com/news/app/2694490/view/42",
+      notesUrl: null,
+    };
+    const w = mount(PatchList, { props: { patches: [steamPost, ...patches.slice(1)], limit: 2 } });
+    const [first, second] = w.findAll(".patch-card");
+    expect(first.find(".version").text()).toBe("New");
+    expect(first.find(".title").text()).toContain("Forbidden Rites Patch Notes");
+    expect(first.find(".title").text()).toContain("Latest");
+    expect(first.find(".meta").text()).toContain("via Steam");
+    expect(first.attributes("href")).toBe("https://store.steampowered.com/news/app/2694490/view/42");
+    expect(second.find(".tag.latest").exists()).toBe(false);
+  });
+
   it("renders the fallback slot when there are no patches", () => {
     const w = mount(PatchList, {
       props: { patches: [] },

@@ -1,83 +1,45 @@
+import { readFileSync } from "node:fs";
 import { defineLoader } from "vitepress";
-import { buildPatches, extractNotesUrl, type Patch, type RawVersion } from "./patches";
+import { buildPatches, isPatchSnapshot, mergeLatest, steamPatchPosts, type Patch } from "./patches";
+import { fetchSteamNews } from "./patchSources";
 
-// Patch list from poe2wiki.net's public MediaWiki API (build time only).
-// Optional data: any failure logs and returns an empty list.
+// Patch data at build time:
+// - data/patches.json: committed wiki snapshot (full history). The wiki blocks Netlify's
+//   build servers, so it's refreshed with `bun run patches:update` instead of fetched here.
+//   It's data we own, so a missing or broken snapshot fails the build.
+// - Steam news: patch-notes posts newer than the snapshot. Optional, so it fails soft.
 
 export interface Data {
-  patches: Patch[];
-  fetchedAt: string; // YYYY-MM-DD
+  patches: Patch[]; // wiki history, newest first (/patches page)
+  latest: Patch[]; // history plus newer Steam posts (home page)
+  fetchedAt: string; // snapshot date, YYYY-MM-DD
 }
 
 declare const data: Data;
 export { data };
 
-const API = "https://www.poe2wiki.net/w/api.php";
-const HEADERS = { "User-Agent": "guild-wiki-build/1.0 (static site build)" };
-const BATCH = 50; // MediaWiki's max titles per query
-
-async function api(params: Record<string, string>): Promise<any> {
-  const url = `${API}?${new URLSearchParams({ format: "json", formatversion: "2", ...params })}`;
-  const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${params.action}`);
-  const json = await res.json();
-  if (json.error) throw new Error(`${json.error.code}: ${json.error.info}`);
-  return json;
-}
-
-async function fetchVersions(): Promise<RawVersion[]> {
-  const json = await api({
-    action: "cargoquery",
-    tables: "versions",
-    fields: "version,release_date",
-    limit: "500",
-  });
-  return (json.cargoquery ?? []).map((r: any) => ({
-    version: r.title.version,
-    releaseDate: r.title["release date"],
-  }));
-}
-
-// Official forum links, read from each version page's citation
-async function fetchNotesUrls(versions: string[]): Promise<Record<string, string>> {
-  const urls: Record<string, string> = {};
-  for (let i = 0; i < versions.length; i += BATCH) {
-    const titles = versions.slice(i, i + BATCH).map((v) => `Version ${v}`);
-    const json = await api({
-      action: "query",
-      prop: "revisions",
-      rvprop: "content",
-      rvslots: "main",
-      titles: titles.join("|"),
-    });
-    for (const page of json.query?.pages ?? []) {
-      const text = page.revisions?.[0]?.slots?.main?.content ?? "";
-      const url = extractNotesUrl(text);
-      if (url) urls[page.title.replace(/^Version /, "")] = url;
-    }
-  }
-  return urls;
-}
-
 export default defineLoader({
-  async load(): Promise<Data> {
-    const fetchedAt = new Date().toISOString().slice(0, 10);
+  watch: ["../../data/patches.json"],
+  async load([file]: string[]): Promise<Data> {
+    if (!file) throw new Error("data/patches.json is missing. Run `bun run patches:update`.");
+    const snapshot = JSON.parse(readFileSync(file, "utf8"));
+    if (!isPatchSnapshot(snapshot)) throw new Error(`${file} is not a valid patch snapshot.`);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const patches = buildPatches(snapshot.versions, snapshot.notesUrls, today);
+
+    let steam: Patch[] = [];
     try {
-      const raw = await fetchVersions();
-
-      let notesUrls: Record<string, string> = {};
-      try {
-        notesUrls = await fetchNotesUrls(raw.map((r) => r.version));
-      } catch (e) {
-        console.warn("[patches] Official note links unavailable, using wiki links:", e);
-      }
-
-      const patches = buildPatches(raw, notesUrls, fetchedAt);
-      console.log(`[patches] Loaded ${patches.length} versions from poe2wiki.net`);
-      return { patches, fetchedAt };
+      steam = steamPatchPosts(await fetchSteamNews());
     } catch (e) {
-      console.warn("[patches] Could not load patch list, showing fallback:", e);
-      return { patches: [], fetchedAt };
+      console.warn("[patches] Steam news unavailable, using the snapshot only:", e);
     }
+
+    const latest = mergeLatest(patches, steam);
+    console.log(
+      `[patches] ${patches.length} versions from snapshot (${snapshot.fetchedAt}), ` +
+        `${latest.length - patches.length} newer from Steam`,
+    );
+    return { patches, latest, fetchedAt: snapshot.fetchedAt };
   },
 });

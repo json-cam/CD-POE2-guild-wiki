@@ -3,13 +3,31 @@
 export type PatchKind = "major" | "minor" | "hotfix";
 
 export interface Patch {
-  version: string;
+  version: string; // "" for a Steam post without a version number
+  title?: string; // Steam posts only, e.g. "Forbidden Rites Patch Notes"
   date: string; // YYYY-MM-DD
   kind: PatchKind;
-  series: string; // e.g. "0.5"
-  wikiUrl: string;
+  series: string; // e.g. "0.5"; "" for Steam posts
+  wikiUrl: string; // wiki page, or the Steam post for Steam-only entries
   notesUrl: string | null; // official GGG forum thread, if known
   upcoming: boolean;
+  source: "wiki" | "steam";
+}
+
+// Committed snapshot of the wiki's version list (data/patches.json), refreshed by scripts/update-patches.ts
+export interface PatchSnapshot {
+  fetchedAt: string; // YYYY-MM-DD
+  versions: RawVersion[];
+  notesUrls: Record<string, string>;
+}
+
+// The fields we use from Steam's ISteamNews/GetNewsForApp
+export interface SteamNewsItem {
+  gid: string;
+  title: string;
+  date: number; // unix seconds
+  contents: string;
+  feedname?: string;
 }
 
 export interface RawVersion {
@@ -85,6 +103,7 @@ export function buildPatches(
         wikiUrl: wikiPageUrl(r.version),
         notesUrl: notesUrls[r.version] ?? null,
         upcoming: date > today,
+        source: "wiki",
       },
     });
   }
@@ -124,4 +143,58 @@ export function relativeDays(date: string, today: string): string {
   if (days === 1) return "yesterday";
   if (days === -1) return "tomorrow";
   return days > 0 ? `${days} days ago` : `in ${-days} days`;
+}
+
+// ---------- snapshot and Steam ----------
+
+export function isPatchSnapshot(v: unknown): v is PatchSnapshot {
+  const s = v as PatchSnapshot;
+  return (
+    typeof s === "object" &&
+    s !== null &&
+    /^\d{4}-\d{2}-\d{2}$/.test(s.fetchedAt) &&
+    Array.isArray(s.versions) &&
+    s.versions.every((r) => typeof r?.version === "string" && typeof r?.releaseDate === "string") &&
+    typeof s.notesUrls === "object" &&
+    s.notesUrls !== null
+  );
+}
+
+const STEAM_APP = "2694490";
+const PATCH_POST_RE = /patch notes|hotfix/i;
+const PREVIEW_RE = /preview|timeline|faq/i;
+
+// GGG's patch-notes posts on Steam, as patches. Only real notes (no previews or FAQs).
+export function steamPatchPosts(items: SteamNewsItem[]): Patch[] {
+  return items
+    .filter((n) => PATCH_POST_RE.test(n.title) && !PREVIEW_RE.test(n.title))
+    .filter((n) => !n.feedname || n.feedname === "steam_community_announcements")
+    .map((n): Patch => {
+      const version = /\b(\d+\.\d+\.\d+[a-z]*)\b/.exec(n.title)?.[1] ?? "";
+      const parsed = version ? parseVersion(version) : null;
+      const forum = /https?:\/\/(?:www\.)?pathofexile\.com\/forum\/view-thread\/\d+/.exec(n.contents)?.[0];
+      return {
+        version: parsed ? version : "",
+        title: n.title.replace(/^Path of Exile 2:\s*/i, "").trim(),
+        date: new Date(n.date * 1000).toISOString().slice(0, 10),
+        kind: parsed ? patchKind(parsed) : "major",
+        series: "",
+        wikiUrl: `https://store.steampowered.com/news/app/${STEAM_APP}/view/${n.gid}`,
+        notesUrl: forum ? forum.replace(/^http:/, "https:").replace("//pathofexile", "//www.pathofexile") : null,
+        upcoming: false,
+        source: "steam",
+      };
+    });
+}
+
+// Home page list: Steam posts newer than the snapshot's newest release go on top
+// (the wiki entry replaces them once the snapshot is refreshed).
+export function mergeLatest(wiki: Patch[], steam: Patch[]): Patch[] {
+  const newest = wiki.find((p) => !p.upcoming)?.date ?? "";
+  const known = new Set(wiki.map((p) => p.version));
+  const extra = steam
+    .filter((p) => p.date > newest && !(p.version && known.has(p.version)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const upcoming = wiki.filter((p) => p.upcoming);
+  return [...upcoming, ...extra, ...wiki.filter((p) => !p.upcoming)];
 }
