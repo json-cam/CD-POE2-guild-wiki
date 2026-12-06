@@ -5,8 +5,9 @@
 #
 # Setup: create a build hook in Netlify (Site configuration > Build & deploy > Build hooks)
 # and save its URL as the repository secret NETLIFY_BUILD_HOOK.
-# GitHub's runners can reach the wiki (verified 2026-12-06), unlike Netlify's build servers.
-# If the refresh step ever fails, run `bun run patches:update` locally and commit the result.
+# The wiki blocks some datacenter IPs: Netlify always gets 403, GitHub's runners only sometimes
+# (one of two test runs on 2026-12-06 got 403). A failed refresh is skipped with a warning and the
+# next run retries. On patch days, `bun run patches:update` locally is the reliable fallback.
 
 name: Refresh patch data
 
