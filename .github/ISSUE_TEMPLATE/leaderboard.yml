@@ -1,0 +1,65 @@
+name: Leaderboard submission
+description: Add or update a character on the guild leaderboard
+title: "[Leaderboard] "
+labels: ["leaderboard"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use your Discord or guild display name, never your real name. A maintainer will add your entry and the site rebuilds automatically.
+  - type: input
+    id: player
+    attributes:
+      label: Player (Discord or guild display name)
+    validations:
+      required: true
+  - type: input
+    id: character
+    attributes:
+      label: Character name
+    validations:
+      required: true
+  - type: dropdown
+    id: class
+    attributes:
+      label: Class
+      options: [Warrior, Ranger, Huntress, Witch, Sorceress, Mercenary, Monk, Druid, Duelist, Shadow]
+    validations:
+      required: true
+  - type: input
+    id: ascendancy
+    attributes:
+      label: Ascendancy (leave blank if not ascended yet)
+  - type: input
+    id: level
+    attributes:
+      label: Level
+      placeholder: "94"
+    validations:
+      required: true
+  - type: input
+    id: level-reached
+    attributes:
+      label: Date you reached this level
+      placeholder: "2026-12-20"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Softcore, Hardcore, SSF, HC SSF]
+    validations:
+      required: true
+  - type: input
+    id: pob
+    attributes:
+      label: PoB link (optional)
+      placeholder: https://pobb.in/...
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof
+      description: Drag in a screenshot showing the character's name and level.
+    validations:
+      required: true
