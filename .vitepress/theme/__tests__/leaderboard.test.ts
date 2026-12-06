@@ -74,7 +74,9 @@ describe("validateLeague", () => {
     ["fractional level", { level: 90.5 }, "level: must be a whole number"],
     ["bad mode", { mode: "ruthless" }, "mode: must be one of"],
     ["http PoB link", { pobLink: "http://pobb.in/x" }, "pobLink: must be an https:// link"],
-    ["http image", { image: "http://x/shot.png" }, "image: must be an https:// link"],
+    ["http image", { image: "http://x/shot.png" }, "image: must be an https:// link or a file in /leaderboard/proofs/"],
+    ["image outside proofs", { image: "/images/shot.png" }, "image: must be an https:// link or a file in /leaderboard/proofs/"],
+    ["image not a picture", { image: "/leaderboard/proofs/x.svg" }, "image: must be an https:// link or a file in /leaderboard/proofs/"],
     ["date before league start", { levelReachedAt: "2026-12-01" }, "levelReachedAt: can't be before the league start"],
     ["reached after updated", { levelReachedAt: "2026-12-25" }, "levelReachedAt: can't be after updatedAt"],
     ["bad milestone date", { milestones: { level90: "2026-02-30" } }, "milestones.level90: must be a date"],
@@ -89,6 +91,10 @@ describe("validateLeague", () => {
     expect(validateLeague(league([entry(), entry()]), "f")).toEqual([
       "f: entries[1] (hexfist-witch).id: duplicate id",
     ]);
+  });
+
+  it("accepts a screenshot stored in the site", () => {
+    expect(validateLeague(league([entry({ image: "/leaderboard/proofs/hexfist-witch-94.jpg" })]), "f")).toEqual([]);
   });
 
   it("allows leaving out the ascendancy", () => {

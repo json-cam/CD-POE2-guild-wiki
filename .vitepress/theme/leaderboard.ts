@@ -83,6 +83,12 @@ function isHttpsUrl(value: unknown): boolean {
   }
 }
 
+// Screenshots saved in the site by leaderboard:add (public/leaderboard/proofs/)
+export const PROOF_DIR = "/leaderboard/proofs/";
+const PROOF_RE = /^\/leaderboard\/proofs\/[a-z0-9-]+\.(png|jpe?g|webp)$/;
+
+export const isProofPath = (value: unknown): value is string => typeof value === "string" && PROOF_RE.test(value);
+
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -142,7 +148,9 @@ export function validateLeague(raw: unknown, file: string): string[] {
     }
     if (!MODES.includes(e.mode as Mode)) bad("mode", `must be one of: ${MODES.join(", ")}`);
     if (e.pobLink !== undefined && !isHttpsUrl(e.pobLink)) bad("pobLink", "must be an https:// link");
-    if (e.image !== undefined && !isHttpsUrl(e.image)) bad("image", "must be an https:// link");
+    if (e.image !== undefined && !isHttpsUrl(e.image) && !isProofPath(e.image)) {
+      bad("image", `must be an https:// link or a file in ${PROOF_DIR}`);
+    }
 
     const dateField = (field: string, value: unknown, required: boolean) => {
       if (value === undefined && !required) return;
