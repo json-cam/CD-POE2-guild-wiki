@@ -68,7 +68,7 @@ scripts/leaderboard-add.ts       Maintainer command: submission issue -> league 
 - GGG's official API needs an approved OAuth app, and **new registrations are currently closed**. Do not build features that depend on it until the project has a client.
 - Do not scrape or call third-party sites' private APIs (poe.ninja build data blocks third-party apps). GGG's forum is behind Cloudflare; don't work around it with proxies.
 - Patch data comes from poe2wiki.net's public MediaWiki API (`cargoquery` on the `versions` table, plus each version page's `<ref name="Patch Notes">` citation for the official forum link). Content is CC BY-NC-SA 3.0: keep the credit line wherever it's shown. Send a generic User-Agent, no personal or project details.
-- **poe2wiki.net blocks datacenter IPs** (Netlify builds get HTTP 403), so the build never calls the wiki. It reads the committed snapshot `data/patches.json`, refreshed with `bun run patches:update` (locally, or by the workflow if GitHub's runners aren't blocked too). Don't try to get around the block with proxies.
+- **poe2wiki.net blocks datacenter IPs** (Netlify builds get HTTP 403), so the build never calls the wiki. It reads the committed snapshot `data/patches.json`, refreshed by the workflow or locally with `bun run patches:update`. GitHub's runners reach the wiki only sometimes (some runner IPs get 403 too); the workflow skips a failed refresh with a warning and still rebuilds. Don't try to get around the block with proxies.
 - At build time the loader also reads Steam's public news API (`ISteamNews/GetNewsForApp`, app 2694490) and puts patch-notes posts newer than the snapshot on top of the home page list. Steam only has major patch notes, not hotfixes, and is optional (fails soft). A missing or invalid snapshot fails the build.
 - Build-time data only refreshes when the site rebuilds. `.github/workflows/refresh-patches.yml` runs twice a day: commits the snapshot if the wiki changed (the push rebuilds Netlify), otherwise calls the Netlify build hook.
 - Any page showing GGG-derived data must include: "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
@@ -86,7 +86,6 @@ Phase 1 is a data-file leaderboard rendered at build time, with no API and no ba
 
 ## Known issues
 
-- GitHub Actions don't run on this account right now ("account is locked due to a billing issue"). Fix it in GitHub billing settings; until then refresh patch data locally with `bun run patches:update` and commit.
 
 - Discord link in `.vitepress/config.mts` is a placeholder (`discord.gg/yourlink`).
 - Links to pages that don't exist yet show `ComingSoon.vue`: nav `/faq/faq`, sidebar `/fundamentals/currency` and `/bosses/*`, home feature cards `/bosses/index` and `/crafting/index`.
