@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--
+  Not a real page. Netlify finds forms by reading the built HTML at deploy time, and the
+  submit page's form is rendered by Vue, so this static copy declares it. Input names must
+  match formFields() in .vitepress/theme/submission.ts (checked by netlifyForm.test.ts).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Leaderboard form</title>
+</head>
+<body>
+  <form name="leaderboard" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
+    <input name="player">
+    <input name="character">
+    <input name="class">
+    <input name="ascendancy">
+    <input name="level">
+    <input name="level-reached">
+    <input name="mode">
+    <input name="league">
+    <input name="pob">
+    <input type="file" name="screenshot">
+    <input name="bot-field">
+  </form>
+</body>
+</html>

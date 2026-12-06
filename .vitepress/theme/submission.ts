@@ -16,7 +16,7 @@ export interface Submission extends CardFields {
   mode: Mode | "";
   levelReachedAt: string;
   pobLink: string;
-  image?: string; // proof screenshot URL, from a submitted issue
+  image?: string; // proof screenshot: a URL, or a site path once saved by leaderboard:add
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
@@ -88,13 +88,9 @@ export function missingFields(s: Submission): string[] {
   return missing;
 }
 
-const ISSUES_URL = "https://github.com/json-cam/CD-POE2-guild-wiki/issues/new";
-
-// Pre-fills .github/ISSUE_TEMPLATE/leaderboard.yml (keys are the form field ids)
-export function issueUrl(s: Submission): string {
-  const params = new URLSearchParams({
-    template: "leaderboard.yml",
-    title: `[Leaderboard] ${s.character} (${s.ascendancy || s.class}, level ${s.level})`,
+// Field names shared by the GitHub issue form (field ids) and the Netlify form (input names)
+export function formFields(s: Submission): Record<string, string> {
+  return {
     player: s.player,
     character: s.character,
     class: s.class,
@@ -104,12 +100,32 @@ export function issueUrl(s: Submission): string {
     mode: s.mode ? MODE_LABEL[s.mode] : "",
     league: s.league,
     pob: s.pobLink,
+  };
+}
+
+const ISSUES_URL = "https://github.com/json-cam/CD-POE2-guild-wiki/issues/new";
+
+export const submissionTitle = (s: Submission) =>
+  `${s.character} (${s.ascendancy || s.class}, level ${s.level})`;
+
+// Pre-fills .github/ISSUE_TEMPLATE/leaderboard.yml (keys are the form field ids)
+export function issueUrl(s: Submission): string {
+  const params = new URLSearchParams({
+    template: "leaderboard.yml",
+    title: `[Leaderboard] ${submissionTitle(s)}`,
+    ...formFields(s),
   });
   return `${ISSUES_URL}?${params}`;
 }
 
+// The Netlify form (public/forms/leaderboard.html declares it so Netlify detects it at deploy)
+export const FORM_NAME = "leaderboard";
+export const FORM_FILE = "screenshot";
+export const HONEYPOT = "bot-field";
+
 export function discordText(s: Submission): string {
   return [
+    `Player: ${s.player}`,
     `Character: ${s.character}`,
     `Class / Ascendancy: ${s.class}${s.ascendancy ? ` / ${s.ascendancy}` : ""}`,
     `Level: ${s.level} (reached on ${s.levelReachedAt})`,
@@ -164,6 +180,33 @@ function firstImageUrl(text: string): string {
   return /^https:\/\//.test(url) ? url : "";
 }
 
+// Turns typed text into a Submission. Class and ascendancy are free text in the issue form:
+// known names are normalised, the rest is kept as typed so validation can report it.
+function fromText(f: {
+  player: string;
+  character: string;
+  class: string;
+  ascendancy: string;
+  level: string;
+  mode: string;
+  league: string;
+  levelReachedAt: string;
+  pobLink: string;
+}): Submission {
+  const level = /\d+/.exec(f.level)?.[0];
+  return {
+    player: f.player.trim(),
+    character: f.character.trim(),
+    class: resolveClass(f.class).class ?? f.class.trim(),
+    ascendancy: f.ascendancy.trim() ? (resolveClass(f.ascendancy).ascendancy ?? f.ascendancy.trim()) : "",
+    level: level ? Number(level) : null,
+    mode: parseMode(f.mode),
+    league: f.league.trim(),
+    levelReachedAt: f.levelReachedAt.trim(),
+    pobLink: f.pobLink.trim(),
+  };
+}
+
 // Reads the body GitHub renders from .github/ISSUE_TEMPLATE/leaderboard.yml
 // ("### <field label>" headings). Values are kept as typed: validation reports problems.
 export function parseIssueBody(body: string): IssueSubmission {
@@ -174,24 +217,111 @@ export function parseIssueBody(body: string): IssueSubmission {
   }
   const get = (label: string) => Object.entries(fields).find(([k]) => k.startsWith(label))?.[1] ?? "";
 
-  // Class and ascendancy are free text in the form: normalise known names, keep the rest as typed
-  const cls = resolveClass(get("class")).class ?? get("class");
-  const asc = get("ascendancy") ? (resolveClass(get("ascendancy")).ascendancy ?? get("ascendancy")) : "";
-  const level = /\d+/.exec(get("level"))?.[0];
-
   return {
     submission: {
-      player: get("player"),
-      character: get("character"),
-      class: cls,
-      ascendancy: asc,
-      level: level ? Number(level) : null,
-      mode: parseMode(get("league type")),
-      league: get("league name"),
-      levelReachedAt: get("date"),
-      pobLink: get("pob"),
+      ...fromText({
+        player: get("player"),
+        character: get("character"),
+        class: get("class"),
+        ascendancy: get("ascendancy"),
+        level: get("level"),
+        mode: get("league type"),
+        league: get("league name"),
+        levelReachedAt: get("date"),
+        pobLink: get("pob"),
+      }),
       image: firstImageUrl(get("proof")),
     },
     hasProofImage: /<img\b|!\[[^\]]*\]\(/i.test(get("proof")),
   };
+}
+
+// ---------- reading a Netlify form submission back ----------
+
+export interface FormSubmission {
+  submission: Submission;
+  imageUrl: string; // uploaded screenshot, "" if none
+}
+
+// `data` is the submission's data object from the Netlify API: one key per input name.
+// A file input is an object with a url (older responses use a plain url string).
+export function parseFormData(data: Record<string, unknown>): FormSubmission {
+  const get = (key: string) => (typeof data[key] === "string" ? (data[key] as string) : "");
+  const file = data[FORM_FILE];
+  const url = typeof file === "string" ? file : ((file as { url?: unknown } | null)?.url ?? "");
+  return {
+    submission: fromText({
+      player: get("player"),
+      character: get("character"),
+      class: get("class"),
+      ascendancy: get("ascendancy"),
+      level: get("level"),
+      mode: get("mode"),
+      league: get("league"),
+      levelReachedAt: get("level-reached"),
+      pobLink: get("pob"),
+    }),
+    imageUrl: typeof url === "string" && /^https:\/\//.test(url) ? url : "",
+  };
+}
+
+// ---------- reading a Discord message back ----------
+
+// Reads the text from "Copy for Discord" (see discordText). Tolerates Discord quoting and bold.
+export function parseDiscordText(text: string): Submission {
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/^>\s*/, "").replace(/\*\*/g, "").trim());
+  const get = (label: string) =>
+    lines.find((l) => l.toLowerCase().startsWith(`${label.toLowerCase()}:`))?.slice(label.length + 1).trim() ?? "";
+
+  const [cls = "", asc = ""] = get("Class / Ascendancy").split("/").map((p) => p.trim());
+  const level = /^(\d+)(?:\s*\(reached on\s*(\d{4}-\d{2}-\d{2})\))?/i.exec(get("Level"));
+  const league = /^(.*?)\s*(?:\(([^)]*)\))?$/.exec(get("League"));
+
+  return fromText({
+    player: get("Player"),
+    character: get("Character"),
+    class: cls,
+    ascendancy: asc,
+    level: level?.[1] ?? "",
+    mode: league?.[2] ?? "",
+    league: league?.[1] ?? "",
+    levelReachedAt: level?.[2] ?? "",
+    pobLink: get("PoB link"),
+  });
+}
+
+// ---------- screenshots saved in the site ----------
+
+const IMAGE_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
+// File extension from a content type, falling back to the file name or URL; null if not an image we keep
+export function imageExt(contentType: string, name = ""): string | null {
+  const byType = IMAGE_TYPES[contentType.split(";")[0].trim().toLowerCase()];
+  if (byType) return byType;
+  const ext = /\.(png|jpe?g|webp)(?:$|[?#])/i.exec(name)?.[1]?.toLowerCase();
+  return ext ? ext.replace("jpeg", "jpg") : null;
+}
+
+// Site path for an entry's screenshot. The level is in the name so a new screenshot
+// gets a new URL (browsers don't show a cached old one).
+export const proofPath = (entryId: string, level: number, ext: string) =>
+  `/leaderboard/proofs/${entryId}-${level}.${ext}`;
+
+// ---------- sending to the Netlify form ----------
+
+// Netlify rejects requests over 8 MB; leave room for the text fields
+export const MAX_UPLOAD_BYTES = 7.5 * 1024 * 1024;
+
+// Body for a POST to "/" (Netlify routes it by form-name). The honeypot stays empty for people.
+export function buildFormData(s: Submission, screenshot: Blob | null, fileName = "screenshot.png"): FormData {
+  const body = new FormData();
+  body.append("form-name", FORM_NAME);
+  for (const [key, value] of Object.entries(formFields(s))) body.append(key, value);
+  body.append(HONEYPOT, "");
+  if (screenshot) body.append(FORM_FILE, new File([screenshot], fileName, { type: screenshot.type }));
+  return body;
 }
