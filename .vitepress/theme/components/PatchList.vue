@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, onMounted } from 'vue'
 import { formatDate, relativeDays } from '../patches'
+import { localIsoDate } from '../dates'
 
 const props = defineProps({
     patches: { type: Array, default: () => [] },
@@ -16,7 +17,7 @@ const latest = computed(() => props.patches.find((p) => !p.upcoming)?.version)
 // Relative dates need the visitor's "today", so they render client-side only
 const today = ref(null)
 onMounted(() => {
-    today.value = new Date().toISOString().slice(0, 10)
+    today.value = localIsoDate()
 })
 </script>
 
