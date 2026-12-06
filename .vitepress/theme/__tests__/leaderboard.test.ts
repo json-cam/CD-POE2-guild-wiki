@@ -5,10 +5,12 @@ import {
   MODES,
   classLabel,
   filterEntries,
+  findLeagueByName,
   isIsoDate,
   lastUpdated,
   parseLeagues,
   rankEntries,
+  upsertEntry,
   validateLeague,
   type Entry,
   type League,
@@ -172,6 +174,75 @@ describe("helpers", () => {
     const all = Object.values(CLASSES).flat();
     expect(new Set(all).size).toBe(all.length);
     for (const list of Object.values(CLASSES)) expect(list.length).toBeGreaterThan(0);
+  });
+});
+
+describe("upsertEntry", () => {
+  const existing = entry({
+    id: "hexfist-witch",
+    level: 90,
+    levelReachedAt: "2026-12-15",
+    pobLink: "https://pobb.in/old",
+    milestones: { level90: "2026-12-15" },
+    updatedAt: "2026-12-15",
+  });
+  const base = league([existing]) as League;
+
+  it("adds a new character without touching the input", () => {
+    const r = upsertEntry(base, entry({ id: "newbie-monk", character: "Newbie", class: "Monk", ascendancy: undefined }));
+    expect(r.action).toBe("added");
+    expect(r.league.entries.map((e) => e.id)).toEqual(["hexfist-witch", "newbie-monk"]);
+    expect(base.entries).toHaveLength(1);
+  });
+
+  it("keeps ids unique when adding", () => {
+    const r = upsertEntry(base, entry({ id: "hexfist-witch", character: "Hexfist_Two" }));
+    expect(r.entry.id).toBe("hexfist-witch-2");
+  });
+
+  it("updates the same character (any case), keeping id, milestones and PoB link", () => {
+    const r = upsertEntry(base, entry({ id: "other", character: "hexfisttheBOLD", level: 94, levelReachedAt: "2026-12-20", pobLink: undefined, updatedAt: "2026-12-21" }));
+    expect(r.action).toBe("updated");
+    expect(r.entry).toMatchObject({
+      id: "hexfist-witch",
+      character: "HexfistTheBold",
+      level: 94,
+      levelReachedAt: "2026-12-20",
+      pobLink: "https://pobb.in/old",
+      milestones: { level90: "2026-12-15" },
+      updatedAt: "2026-12-21",
+    });
+    expect(r.before).toEqual(existing);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("keeps the earlier date when the level is the same", () => {
+    const r = upsertEntry(base, entry({ level: 90, levelReachedAt: "2026-12-18", pobLink: "https://pobb.in/new", updatedAt: "2026-12-21" }));
+    expect(r.entry.levelReachedAt).toBe("2026-12-15");
+    expect(r.entry.pobLink).toBe("https://pobb.in/new");
+  });
+
+  it("reports no change when nothing but the date differs", () => {
+    const r = upsertEntry(base, { ...existing, updatedAt: "2026-12-30" });
+    expect(r.action).toBe("unchanged");
+    expect(r.league).toBe(base);
+  });
+
+  it("warns about suspicious updates", () => {
+    const r = upsertEntry(base, entry({ player: "SomeoneElse", class: "Monk", ascendancy: "Invoker", level: 80, levelReachedAt: "2026-12-16" }));
+    expect(r.warnings).toEqual([
+      'Player changes from "Hexfist" to "SomeoneElse". Is this the same person?',
+      "Level goes down from 90 to 80.",
+      "Class changes from Witch to Monk, which isn't possible in-game.",
+    ]);
+  });
+});
+
+describe("findLeagueByName", () => {
+  it("matches ignoring case and extra spaces", () => {
+    const leagues = [{ file: "a", league: league([], { league: "Forbidden Rites" }) as League }];
+    expect(findLeagueByName(leagues, "  forbidden   rites ")?.file).toBe("a");
+    expect(findLeagueByName(leagues, "Standard")).toBeUndefined();
   });
 });
 

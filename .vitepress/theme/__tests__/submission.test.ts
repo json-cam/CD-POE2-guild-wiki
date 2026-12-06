@@ -5,6 +5,8 @@ import {
   issueUrl,
   missingFields,
   parseCardText,
+  parseIssueBody,
+  parseMode,
   resolveClass,
   slugify,
   toEntry,
@@ -151,5 +153,111 @@ describe("outputs", () => {
 
   it("slugify makes kebab-case ids", () => {
     expect(slugify("Sample_Hexfist Witch!")).toBe("sample-hexfist-witch");
+  });
+});
+
+// Body of a real submission (issue #6), as GitHub renders the issue form
+const ISSUE_BODY = `### Player (Discord or guild display name)
+
+JSON
+
+### Character name
+
+TheHoundHunter
+
+### Class
+
+Huntress
+
+### Ascendancy (leave blank if not ascended yet)
+
+Spirit Walker
+
+### Level
+
+39
+
+### Date you reached this level
+
+2026-12-05
+
+### League type
+
+Softcore
+
+### League name (as shown on your character)
+
+Forbidden Rites
+
+### PoB link (optional)
+
+_No response_
+
+### Proof
+
+<img width="444" height="141" alt="Screenshot" src="https://github.com/user-attachments/assets/be29757f" />`;
+
+describe("parseIssueBody", () => {
+  it("reads every field of a submitted issue", () => {
+    expect(parseIssueBody(ISSUE_BODY)).toEqual({
+      submission: {
+        player: "JSON",
+        character: "TheHoundHunter",
+        class: "Huntress",
+        ascendancy: "Spirit Walker",
+        level: 39,
+        mode: "softcore",
+        league: "Forbidden Rites",
+        levelReachedAt: "2026-12-05",
+        pobLink: "",
+      },
+      hasProofImage: true,
+    });
+  });
+
+  it("round-trips through toEntry into a valid entry", () => {
+    const entry = toEntry(parseIssueBody(ISSUE_BODY).submission, "2026-12-06");
+    const league = { league: "Forbidden Rites", status: "active", startedAt: "2026-09-04", entries: [entry] };
+    expect(validateLeague(league, "f")).toEqual([]);
+  });
+
+  it("normalises free-text class, ascendancy and league type", () => {
+    const body = ISSUE_BODY.replace("\nHuntress\n", "\nhuntress\n")
+      .replace("Spirit Walker", "spirit walker")
+      .replace("Softcore", "hc ssf")
+      .replace("\n39\n", "\nlevel 39\n");
+    expect(parseIssueBody(body).submission).toMatchObject({
+      class: "Huntress",
+      ascendancy: "Spirit Walker",
+      mode: "hcssf",
+      level: 39,
+    });
+  });
+
+  it("keeps unknown values as typed so validation can name them", () => {
+    const body = ISSUE_BODY.replace("\nHuntress\n", "\nMarauder\n").replace("Spirit Walker", "Juggernaut");
+    expect(parseIssueBody(body).submission).toMatchObject({ class: "Marauder", ascendancy: "Juggernaut" });
+  });
+
+  it("handles Windows line endings, empty answers and missing proof", () => {
+    const body = ISSUE_BODY.replace(/<img[^>]*>/, "_No response_").replace(/\n/g, "\r\n");
+    const parsed = parseIssueBody(body);
+    expect(parsed.hasProofImage).toBe(false);
+    expect(parsed.submission.character).toBe("TheHoundHunter");
+    expect(parsed.submission.pobLink).toBe("");
+  });
+
+  it("detects markdown image proof", () => {
+    expect(parseIssueBody(ISSUE_BODY.replace(/<img[^>]*>/, "![shot](https://x/y.png)")).hasProofImage).toBe(true);
+  });
+});
+
+describe("parseMode", () => {
+  it("accepts labels and keys in any case", () => {
+    expect(parseMode("Softcore")).toBe("softcore");
+    expect(parseMode("HC SSF")).toBe("hcssf");
+    expect(parseMode("hcssf")).toBe("hcssf");
+    expect(parseMode("ssf")).toBe("ssf");
+    expect(parseMode("ruthless")).toBe("");
   });
 });

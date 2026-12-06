@@ -1,7 +1,7 @@
 // Pure submission logic: read OCR text from a character card, build the outputs.
 // No OCR engine and no Vue here, so it can be tested with plain strings.
 
-import { CLASSES, MODE_LABEL, type Entry, type Mode } from "./leaderboard";
+import { CLASSES, MODES, MODE_LABEL, type Entry, type Mode } from "./leaderboard";
 
 export interface CardFields {
   character: string;
@@ -140,5 +140,49 @@ export function toEntry(s: Submission, today: string): Entry {
     mode: s.mode as Mode,
     ...(s.pobLink.trim() ? { pobLink: s.pobLink.trim() } : {}),
     updatedAt: today,
+  };
+}
+
+// ---------- reading a submitted issue back ----------
+
+// Accepts the label ("HC SSF") or the key ("hcssf"), any case and spacing
+export function parseMode(text: string): Mode | "" {
+  const key = norm(text);
+  return MODES.find((m) => norm(m) === key || norm(MODE_LABEL[m]) === key) ?? "";
+}
+
+export interface IssueSubmission {
+  submission: Submission;
+  hasProofImage: boolean;
+}
+
+// Reads the body GitHub renders from .github/ISSUE_TEMPLATE/leaderboard.yml
+// ("### <field label>" headings). Values are kept as typed: validation reports problems.
+export function parseIssueBody(body: string): IssueSubmission {
+  const fields: Record<string, string> = {};
+  for (const m of body.replace(/\r\n/g, "\n").matchAll(/^### (.+)\n([\s\S]*?)(?=^### |(?![\s\S]))/gm)) {
+    const value = m[2].trim();
+    fields[m[1].trim().toLowerCase()] = value === "_No response_" ? "" : value;
+  }
+  const get = (label: string) => Object.entries(fields).find(([k]) => k.startsWith(label))?.[1] ?? "";
+
+  // Class and ascendancy are free text in the form: normalise known names, keep the rest as typed
+  const cls = resolveClass(get("class")).class ?? get("class");
+  const asc = get("ascendancy") ? (resolveClass(get("ascendancy")).ascendancy ?? get("ascendancy")) : "";
+  const level = /\d+/.exec(get("level"))?.[0];
+
+  return {
+    submission: {
+      player: get("player"),
+      character: get("character"),
+      class: cls,
+      ascendancy: asc,
+      level: level ? Number(level) : null,
+      mode: parseMode(get("league type")),
+      league: get("league name"),
+      levelReachedAt: get("date"),
+      pobLink: get("pob"),
+    },
+    hasProofImage: /<img\b|!\[[^\]]*\]\(/i.test(get("proof")),
   };
 }
