@@ -74,6 +74,7 @@ describe("validateLeague", () => {
     ["fractional level", { level: 90.5 }, "level: must be a whole number"],
     ["bad mode", { mode: "ruthless" }, "mode: must be one of"],
     ["http PoB link", { pobLink: "http://pobb.in/x" }, "pobLink: must be an https:// link"],
+    ["http image", { image: "http://x/shot.png" }, "image: must be an https:// link"],
     ["date before league start", { levelReachedAt: "2026-12-01" }, "levelReachedAt: can't be before the league start"],
     ["reached after updated", { levelReachedAt: "2026-12-25" }, "levelReachedAt: can't be after updatedAt"],
     ["bad milestone date", { milestones: { level90: "2026-02-30" } }, "milestones.level90: must be a date"],
@@ -214,6 +215,16 @@ describe("upsertEntry", () => {
     });
     expect(r.before).toEqual(existing);
     expect(r.warnings).toEqual([]);
+  });
+
+  it("keeps the image unless a new screenshot is sent", () => {
+    const withImage = league([{ ...existing, image: "https://x/old.png" }]) as League;
+    expect(upsertEntry(withImage, entry({ level: 95, levelReachedAt: "2026-12-20", image: undefined })).entry.image).toBe(
+      "https://x/old.png",
+    );
+    expect(upsertEntry(withImage, entry({ level: 95, levelReachedAt: "2026-12-20", image: "https://x/new.png" })).entry.image).toBe(
+      "https://x/new.png",
+    );
   });
 
   it("keeps the earlier date when the level is the same", () => {

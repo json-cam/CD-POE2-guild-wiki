@@ -98,6 +98,7 @@ One file per league, e.g. `data/leaderboard/dawn-of-the-hunt.json` (example valu
 | `levelReachedAt` | yes | ISO date the current level was reached; used for tie-breaks |
 | `mode` | yes | `softcore`, `hardcore`, `ssf` or `hcssf` |
 | `pobLink` | no | Proof and build reference; pobb.in or a PoB code link |
+| `image` | no | Proof screenshot URL (https), set by `leaderboard:add` from the issue; shown as the row thumbnail, cropped to the card's portrait |
 | `updatedAt` | yes | ISO date the entry was last edited (shown as "last updated", not used for ranking) |
 | `milestones` | no | ISO dates for race boards; must not be before the league's `startedAt` |
 

@@ -23,7 +23,13 @@ const current: League = {
   startedAt: "2026-12-11",
   sample: true,
   entries: [
-    entry("a", { level: 97, ascendancy: "Infernalist", pobLink: "https://pobb.in/abc", updatedAt: "2026-12-29" }),
+    entry("a", {
+      level: 97,
+      ascendancy: "Infernalist",
+      pobLink: "https://pobb.in/abc",
+      image: "https://github.com/user-attachments/assets/abc",
+      updatedAt: "2026-12-29",
+    }),
     entry("b", { level: 95, mode: "hardcore", class: "Monk", ascendancy: "Invoker" }),
     entry("c", { level: 93 }),
     entry("d", { level: 93 }),
@@ -60,13 +66,46 @@ describe("Leaderboard", () => {
     ]);
   });
 
-  it("shows class, ascendancy, mode and PoB link", () => {
+  it("has columns in order: rank, image, character, class, ascendancy, level, mode, build", () => {
     const w = mount(Leaderboard, { props: { leagues: [current] } });
-    const first = rowsOf(w)[0];
-    expect(first.text()).toContain("Infernalist (Witch)");
-    expect(first.text()).toContain("Softcore");
-    expect(first.find("a").attributes("href")).toBe("https://pobb.in/abc");
-    expect(rowsOf(w)[2].find("a").exists()).toBe(false);
+    expect(w.findAll("thead th").map((th) => th.text())).toEqual([
+      "#",
+      "Screenshot",
+      "Character",
+      "Class",
+      "Ascendancy",
+      "Level",
+      "Mode",
+      "Build",
+    ]);
+  });
+
+  it("shows class and ascendancy in separate cells, with a dash when not ascended", () => {
+    const w = mount(Leaderboard, { props: { leagues: [current] } });
+    const cells = (i: number) => rowsOf(w)[i].findAll("td").map((td) => td.text());
+    expect(cells(0).slice(3, 7)).toEqual(["Witch", "Infernalist", "97", "Softcore"]);
+    expect(cells(2).slice(3, 5)).toEqual(["Witch", "–"]);
+  });
+
+  it("shows the screenshot thumbnail linking to the full image, or the class initial", () => {
+    const w = mount(Leaderboard, { props: { leagues: [current] } });
+    const [first, second] = rowsOf(w);
+    const link = first.find("td.image a");
+    expect(link.attributes("href")).toBe("https://github.com/user-attachments/assets/abc");
+    expect(link.find("img").attributes()).toMatchObject({
+      src: "https://github.com/user-attachments/assets/abc",
+      alt: "Screenshot of Char-a",
+      loading: "lazy",
+    });
+    expect(second.find("td.image img").exists()).toBe(false);
+    expect(second.find(".thumb.placeholder").text()).toBe("M");
+  });
+
+  it("links the PoB build when there is one", () => {
+    const w = mount(Leaderboard, { props: { leagues: [current] } });
+    const build = (i: number) => rowsOf(w)[i].findAll("td").at(-1)!;
+    expect(build(0).find("a").attributes("href")).toBe("https://pobb.in/abc");
+    expect(build(2).find("a").exists()).toBe(false);
   });
 
   it("re-ranks within the mode filter", async () => {
@@ -125,6 +164,7 @@ describe("Leaderboard", () => {
   it("renders on the server", async () => {
     const html = await renderToString(createSSRApp({ render: () => h(Leaderboard, { leagues: [current] }) }));
     expect(html).toContain("Char-a");
-    expect(html).toContain("Infernalist (Witch)");
+    expect(html).toContain("Infernalist");
+    expect(html).toContain('src="https://github.com/user-attachments/assets/abc"');
   });
 });
