@@ -47,8 +47,15 @@ body:
   - type: dropdown
     id: mode
     attributes:
-      label: Mode
+      label: League type
       options: [Softcore, Hardcore, SSF, HC SSF]
+    validations:
+      required: true
+  - type: input
+    id: league
+    attributes:
+      label: League name (as shown on your character)
+      placeholder: Forbidden Rites
     validations:
       required: true
   - type: input
