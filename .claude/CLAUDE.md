@@ -21,6 +21,8 @@ bun run docs:dev       # local dev server
 bun run docs:build     # production build (what Netlify runs)
 bun run docs:preview   # preview the built site
 bun run test:run       # run tests once
+bun run patches:update # refresh data/patches.json from the wiki (commit the result)
+bun run leaderboard:add <issue>  # add/update a leaderboard entry from a submission issue (needs gh)
 ```
 
 ## Layout
@@ -41,6 +43,7 @@ public/                          Static assets served as-is (images, PDFs)
 .vitepress/theme/patchSources.ts Network fetchers: poe2wiki.net (snapshot only) and Steam news
 data/patches.json                Committed wiki snapshot of all versions (refresh: bun run patches:update)
 scripts/update-patches.ts        Refreshes data/patches.json from the wiki
+scripts/leaderboard-add.ts       Maintainer command: submission issue -> league JSON entry
 .vitepress/theme/leaderboard.ts  Pure leaderboard logic (validate, rank, filter) and the class/ascendancy list
 .vitepress/theme/submission.ts   Pure screenshot-text parsing and submission outputs (issue URL, Discord text, JSON)
 .vitepress/theme/cardOcr.ts      Browser-only OCR wrapper (tesseract.js, lazy-loaded)
@@ -78,6 +81,7 @@ Phase 1 is a data-file leaderboard rendered at build time, with no API and no ba
 - Invalid data fails the build with file, entry and field in the message. Unknown fields are errors, so typos get caught.
 - `CLASSES` in `leaderboard.ts` must be updated when a league adds ascendancies; check poe2wiki.net's Character class page. The screenshot parser uses the same list.
 - Submissions: `/leaderboard/submit` reads a character card screenshot with tesseract.js **in the browser** (nothing is uploaded), pre-fills a form, and the member picks the league type (never guessed from the image). Output: a pre-filled GitHub issue (`.github/ISSUE_TEMPLATE/leaderboard.yml`; URL params must match its field ids, and those fields must be text inputs because GitHub doesn't pre-fill dropdowns; `issueForm.test.ts` checks both), Discord text, or a JSON entry for maintainers.
+- Maintainers add submissions with `bun run leaderboard:add <issue>`: it parses the issue (`parseIssueBody`), finds the league file by name (or `--league <file>`), upserts by character name (`upsertEntry`: keeps id, milestones, PoB link and the earlier date at the same level), validates like the build, and asks before saving (`--dry-run`, `--yes`). Commit with `Closes #<issue>` to close the issue on push.
 - OCR parsing anchors on the `Level <n> <class or ascendancy>` line: name above, league below. Upscaling made portrait noise worse, so images are read at original size.
 
 ## Known issues
