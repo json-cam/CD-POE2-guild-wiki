@@ -32,7 +32,7 @@ import { data } from './.vitepress/theme/patches.data.ts'
 
 ## 📝 Latest PoE2 Patch Notes
 
-<PatchList :patches="data.patches" :limit="5">
+<PatchList :patches="data.latest" :limit="5">
   <LinkCard
     title="Official Patch Notes Forum"
     desc="Couldn't load the latest patches. Check GGG's patch notes forum directly."
@@ -50,4 +50,4 @@ import { data } from './.vitepress/theme/patches.data.ts'
   icon="🌐"
 />
 
-<small>Patch data from <a href="https://www.poe2wiki.net/wiki/Version_history" target="_blank" rel="noopener">poe2wiki.net</a> (CC BY-NC-SA 3.0), refreshed twice a day. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</small>
+<small>Patch data from <a href="https://www.poe2wiki.net/wiki/Version_history" target="_blank" rel="noopener">poe2wiki.net</a> (CC BY-NC-SA 3.0) and GGG's Steam announcements. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</small>

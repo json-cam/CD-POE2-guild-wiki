@@ -5,9 +5,12 @@ import {
   compareVersions,
   extractNotesUrl,
   groupBySeries,
+  isPatchSnapshot,
+  mergeLatest,
   parseVersion,
   patchKind,
   relativeDays,
+  steamPatchPosts,
   wikiPageUrl,
   type ParsedVersion,
   type RawVersion,
@@ -106,6 +109,7 @@ describe("buildPatches", () => {
       wikiUrl: "https://www.poe2wiki.net/wiki/Version_0.5.5f",
       notesUrl: "https://www.pathofexile.com/forum/view-thread/4012719",
       upcoming: false,
+      source: "wiki",
     });
     expect(patches[1].notesUrl).toBeNull();
   });
@@ -156,6 +160,85 @@ describe("relativeDays", () => {
 describe("wikiPageUrl", () => {
   it("builds the wiki page URL", () => {
     expect(wikiPageUrl("0.4.0l")).toBe("https://www.poe2wiki.net/wiki/Version_0.4.0l");
+  });
+});
+
+describe("isPatchSnapshot", () => {
+  it("accepts a valid snapshot and rejects broken ones", () => {
+    const ok = { fetchedAt: "2026-12-05", versions: [{ version: "0.5.5", releaseDate: "2026-09-04" }], notesUrls: {} };
+    expect(isPatchSnapshot(ok)).toBe(true);
+    expect(isPatchSnapshot({ ...ok, fetchedAt: "today" })).toBe(false);
+    expect(isPatchSnapshot({ ...ok, versions: [{ version: 1 }] })).toBe(false);
+    expect(isPatchSnapshot({ ...ok, notesUrls: null })).toBe(false);
+    expect(isPatchSnapshot(null)).toBe(false);
+  });
+});
+
+describe("steamPatchPosts", () => {
+  const item = (title: string, contents = "", feedname = "steam_community_announcements") => ({
+    gid: "42",
+    title,
+    date: Date.parse("2026-09-02T20:00:00Z") / 1000,
+    contents,
+    feedname,
+  });
+
+  it("keeps patch notes and hotfixes, skipping previews, FAQs and other news", () => {
+    const posts = steamPatchPosts([
+      item("0.5.4b Patch Notes"),
+      item("Path of Exile 2: Forbidden Rites Patch Notes and Item Filter Information"),
+      item("Path of Exile 2 0.5.4 Patch Preview"),
+      item("Path of Exile 2 0.4.0d Patch Notes Preview"),
+      item("Path of Exile 2: Forbidden Rites FAQ"),
+      item("ExileCon 2026 Merchandise"),
+      item("0.5.4c Patch Notes", "", "GamingOnLinux"),
+    ]);
+    expect(posts.map((p) => p.version || p.title)).toEqual([
+      "0.5.4b",
+      "Forbidden Rites Patch Notes and Item Filter Information",
+    ]);
+  });
+
+  it("fills in version, kind, date and links", () => {
+    const [post] = steamPatchPosts([item("0.5.4b Patch Notes", "See http://pathofexile.com/forum/view-thread/3990001 now")]);
+    expect(post).toEqual({
+      version: "0.5.4b",
+      title: "0.5.4b Patch Notes",
+      date: "2026-09-02",
+      kind: "hotfix",
+      series: "",
+      wikiUrl: "https://store.steampowered.com/news/app/2694490/view/42",
+      notesUrl: "https://www.pathofexile.com/forum/view-thread/3990001",
+      upcoming: false,
+      source: "steam",
+    });
+  });
+
+  it("treats posts without a version as major releases", () => {
+    const [post] = steamPatchPosts([item("Path of Exile 2: Forbidden Rites Patch Notes")]);
+    expect(post).toMatchObject({ version: "", kind: "major", title: "Forbidden Rites Patch Notes", notesUrl: null });
+  });
+});
+
+describe("mergeLatest", () => {
+  const today = "2026-12-05";
+  const wiki = buildPatches([raw("0.5.5f", "2026-11-05"), raw("0.5.5", "2026-09-04")], {}, today);
+  const steam = (version: string, date: string, title = `${version} Patch Notes`) =>
+    ({ ...wiki[0], version, title, date, source: "steam", kind: "major" }) as const;
+
+  it("puts Steam posts newer than the snapshot on top, newest first", () => {
+    const merged = mergeLatest(wiki, [steam("", "2026-11-20", "A"), steam("", "2026-12-01", "B")]);
+    expect(merged.map((p) => p.title ?? p.version)).toEqual(["B", "A", "0.5.5f", "0.5.5"]);
+  });
+
+  it("drops Steam posts already covered by the snapshot", () => {
+    expect(mergeLatest(wiki, [steam("0.5.5", "2026-09-02"), steam("0.5.5f", "2026-11-20")])).toEqual(wiki);
+  });
+
+  it("keeps upcoming wiki releases above Steam posts", () => {
+    const withUpcoming = buildPatches([raw("1.0.0", "2026-12-11"), raw("0.5.5f", "2026-11-05")], {}, today);
+    const merged = mergeLatest(withUpcoming, [steam("", "2026-12-01", "Notes")]);
+    expect(merged.map((p) => p.title ?? p.version)).toEqual(["1.0.0", "Notes", "0.5.5f"]);
   });
 });
 

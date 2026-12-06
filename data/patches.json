@@ -1,0 +1,326 @@
+{
+  "fetchedAt": "2026-12-05",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "releaseDate": "2024-12-06 00:00:00"
+    },
+    {
+      "version": "0.1.0b",
+      "releaseDate": "2024-12-09 00:00:00"
+    },
+    {
+      "version": "0.1.0c",
+      "releaseDate": "2024-12-10 00:00:00"
+    },
+    {
+      "version": "0.1.0d",
+      "releaseDate": "2024-12-12 00:00:00"
+    },
+    {
+      "version": "0.1.0e",
+      "releaseDate": "2024-12-18 00:00:00"
+    },
+    {
+      "version": "0.1.0f",
+      "releaseDate": "2025-01-09 00:00:00"
+    },
+    {
+      "version": "0.1.1",
+      "releaseDate": "2025-01-17 00:00:00"
+    },
+    {
+      "version": "0.1.1b",
+      "releaseDate": "2025-01-24 00:00:00"
+    },
+    {
+      "version": "0.1.1c",
+      "releaseDate": "2025-02-05 00:00:00"
+    },
+    {
+      "version": "0.1.1d",
+      "releaseDate": "2025-02-17 00:00:00"
+    },
+    {
+      "version": "0.1.1e",
+      "releaseDate": "2025-02-26 00:00:00"
+    },
+    {
+      "version": "0.1.1f",
+      "releaseDate": "2025-03-06 00:00:00"
+    },
+    {
+      "version": "0.1.1g",
+      "releaseDate": "2025-03-27 00:00:00"
+    },
+    {
+      "version": "0.2.0",
+      "releaseDate": "2025-04-04 00:00:00"
+    },
+    {
+      "version": "0.2.0b",
+      "releaseDate": "2025-04-05 00:00:00"
+    },
+    {
+      "version": "0.2.0c",
+      "releaseDate": "2025-04-07 00:00:00"
+    },
+    {
+      "version": "0.2.0d",
+      "releaseDate": "2025-04-08 00:00:00"
+    },
+    {
+      "version": "0.2.0e",
+      "releaseDate": "2025-04-10 00:00:00"
+    },
+    {
+      "version": "0.2.0f",
+      "releaseDate": "2025-04-16 00:00:00"
+    },
+    {
+      "version": "0.2.0g",
+      "releaseDate": "2025-05-01 00:00:00"
+    },
+    {
+      "version": "0.2.0h",
+      "releaseDate": "2025-05-15 00:00:00"
+    },
+    {
+      "version": "0.2.1",
+      "releaseDate": "2025-06-06 00:00:00"
+    },
+    {
+      "version": "0.2.1b",
+      "releaseDate": "2025-07-11 00:00:00"
+    },
+    {
+      "version": "0.2.1c",
+      "releaseDate": "2025-08-04 00:00:00"
+    },
+    {
+      "version": "0.2.1d",
+      "releaseDate": "2025-08-20 00:00:00"
+    },
+    {
+      "version": "0.2.1e",
+      "releaseDate": "2025-08-27 00:00:00"
+    },
+    {
+      "version": "0.3.0",
+      "releaseDate": "2025-08-29 00:00:00"
+    },
+    {
+      "version": "0.3.0b",
+      "releaseDate": "2025-09-04 00:00:00"
+    },
+    {
+      "version": "0.3.0c",
+      "releaseDate": "2025-09-11 00:00:00"
+    },
+    {
+      "version": "0.3.1",
+      "releaseDate": "2025-10-01 00:00:00"
+    },
+    {
+      "version": "0.3.1b",
+      "releaseDate": "2025-10-09 00:00:00"
+    },
+    {
+      "version": "0.3.1c",
+      "releaseDate": "2025-10-23 00:00:00"
+    },
+    {
+      "version": "0.3.1d",
+      "releaseDate": "2025-10-31 00:00:00"
+    },
+    {
+      "version": "0.3.1e",
+      "releaseDate": "2025-12-04 00:00:00"
+    },
+    {
+      "version": "0.3.1f",
+      "releaseDate": "2025-12-08 00:00:00"
+    },
+    {
+      "version": "0.4.0",
+      "releaseDate": "2025-12-12 00:00:00"
+    },
+    {
+      "version": "0.4.0b",
+      "releaseDate": "2025-12-16 00:00:00"
+    },
+    {
+      "version": "0.4.0c",
+      "releaseDate": "2025-12-18 00:00:00"
+    },
+    {
+      "version": "0.4.0d",
+      "releaseDate": "2026-01-14 00:00:00"
+    },
+    {
+      "version": "0.4.0e",
+      "releaseDate": "2026-02-09 00:00:00"
+    },
+    {
+      "version": "0.4.0f",
+      "releaseDate": "2026-02-26 00:00:00"
+    },
+    {
+      "version": "0.4.0g",
+      "releaseDate": "2026-03-06 00:00:00"
+    },
+    {
+      "version": "0.4.0h",
+      "releaseDate": "2026-03-17 00:00:00"
+    },
+    {
+      "version": "0.4.0i",
+      "releaseDate": "2026-03-25 00:00:00"
+    },
+    {
+      "version": "0.4.0j",
+      "releaseDate": "2026-04-20 00:00:00"
+    },
+    {
+      "version": "0.4.0k",
+      "releaseDate": "2026-05-07 00:00:00"
+    },
+    {
+      "version": "0.4.0l",
+      "releaseDate": "2026-05-25 00:00:00"
+    },
+    {
+      "version": "0.5.0",
+      "releaseDate": "2026-05-29 00:00:00"
+    },
+    {
+      "version": "0.5.0b",
+      "releaseDate": "2026-05-30 00:00:00"
+    },
+    {
+      "version": "0.5.1",
+      "releaseDate": "2026-06-05 00:00:00"
+    },
+    {
+      "version": "0.5.2",
+      "releaseDate": "2026-06-12 00:00:00"
+    },
+    {
+      "version": "0.5.3",
+      "releaseDate": "2026-06-18 00:00:00"
+    },
+    {
+      "version": "0.5.4",
+      "releaseDate": "2026-06-25 00:00:00"
+    },
+    {
+      "version": "0.5.4b",
+      "releaseDate": "2026-07-02 00:00:00"
+    },
+    {
+      "version": "0.5.4c",
+      "releaseDate": "2026-07-16 00:00:00"
+    },
+    {
+      "version": "0.5.4d",
+      "releaseDate": "2026-07-24 00:00:00"
+    },
+    {
+      "version": "0.5.4e",
+      "releaseDate": "2026-07-29 00:00:00"
+    },
+    {
+      "version": "0.5.4f",
+      "releaseDate": "2026-08-13 00:00:00"
+    },
+    {
+      "version": "0.5.5",
+      "releaseDate": "2026-09-04 00:00:00"
+    },
+    {
+      "version": "0.5.5b",
+      "releaseDate": "2026-09-10 00:00:00"
+    },
+    {
+      "version": "0.5.5c",
+      "releaseDate": "2026-09-17 00:00:00"
+    },
+    {
+      "version": "0.5.5d",
+      "releaseDate": "2026-09-27 00:00:00"
+    },
+    {
+      "version": "0.5.5e",
+      "releaseDate": "2026-10-05 00:00:00"
+    },
+    {
+      "version": "0.5.5f",
+      "releaseDate": "2026-11-05 00:00:00"
+    }
+  ],
+  "notesUrls": {
+    "0.1.0b": "https://www.pathofexile.com/forum/view-thread/3606561",
+    "0.1.0c": "https://www.pathofexile.com/forum/view-thread/3611708",
+    "0.1.0d": "https://www.pathofexile.com/forum/view-thread/3621299",
+    "0.1.0e": "https://www.pathofexile.com/forum/view-thread/3645467",
+    "0.1.0f": "https://www.pathofexile.com/forum/view-thread/3686378",
+    "0.1.1": "https://www.pathofexile.com/forum/view-thread/3696353",
+    "0.1.1b": "https://www.pathofexile.com/forum/view-thread/3707604",
+    "0.1.1c": "https://www.pathofexile.com/forum/view-thread/3717308",
+    "0.1.1d": "https://www.pathofexile.com/forum/view-thread/3723866",
+    "0.1.1e": "https://www.pathofexile.com/forum/view-thread/3729207",
+    "0.1.1f": "https://www.pathofexile.com/forum/view-thread/3732259",
+    "0.1.1g": "https://www.pathofexile.com/forum/view-thread/3738756",
+    "0.2.0": "https://www.pathofexile.com/forum/view-thread/3740562",
+    "0.2.0b": "https://www.pathofexile.com/forum/view-thread/3743395",
+    "0.2.0c": "https://www.pathofexile.com/forum/view-thread/3746503",
+    "0.2.0d": "https://www.pathofexile.com/forum/view-thread/3748709",
+    "0.2.0e": "https://www.pathofexile.com/forum/view-thread/3754474",
+    "0.2.0f": "https://www.pathofexile.com/forum/view-thread/3762929",
+    "0.2.0g": "https://www.pathofexile.com/forum/view-thread/3774660",
+    "0.2.0h": "https://www.pathofexile.com/forum/view-thread/3781189",
+    "0.2.1": "https://www.pathofexile.com/forum/view-thread/3787044",
+    "0.2.1b": "https://www.pathofexile.com/forum/view-thread/3811180",
+    "0.3.0": "https://www.pathofexile.com/forum/view-thread/3826682",
+    "0.2.1c": "https://www.pathofexile.com/forum/view-thread/3822192",
+    "0.2.1d": "https://www.pathofexile.com/forum/view-thread/3826548",
+    "0.2.1e": "https://www.pathofexile.com/forum/view-thread/3828523",
+    "0.3.0b": "https://www.pathofexile.com/forum/view-thread/3840893",
+    "0.3.0c": "https://www.pathofexile.com/forum/view-thread/3851277",
+    "0.3.1": "https://www.pathofexile.com/forum/view-thread/3862213",
+    "0.3.1b": "https://www.pathofexile.com/forum/view-thread/3865794",
+    "0.3.1c": "https://www.pathofexile.com/forum/view-thread/3868957",
+    "0.3.1d": "https://www.pathofexile.com/forum/view-thread/3870737",
+    "0.4.0": "https://www.pathofexile.com/forum/view-thread/3883495",
+    "0.3.1e": "https://www.pathofexile.com/forum/view-thread/3883397",
+    "0.3.1f": "https://www.pathofexile.com/forum/view-thread/3884455",
+    "0.4.0b": "https://www.pathofexile.com/forum/view-thread/3890041",
+    "0.4.0c": "https://www.pathofexile.com/forum/view-thread/3890041",
+    "0.4.0d": "https://www.pathofexile.com/forum/view-thread/3905934",
+    "0.4.0e": "https://www.pathofexile.com/forum/view-thread/3911322",
+    "0.4.0f": "https://www.pathofexile.com/forum/view-thread/3913352",
+    "0.4.0g": "https://www.pathofexile.com/forum/view-thread/3914522",
+    "0.4.0i": "https://www.pathofexile.com/forum/view-thread/3924026",
+    "0.4.0h": "https://www.pathofexile.com/forum/view-thread/3921116",
+    "0.4.0j": "https://www.pathofexile.com/forum/view-thread/3928891",
+    "0.4.0k": "https://www.pathofexile.com/forum/view-thread/3930451",
+    "0.5.0": "https://www.pathofexile.com/forum/view-thread/3932540",
+    "0.4.0l": "https://www.pathofexile.com/forum/view-thread/3933290",
+    "0.5.0b": "https://www.pathofexile.com/forum/view-thread/3935437",
+    "0.5.1": "https://www.pathofexile.com/forum/view-thread/3949197",
+    "0.5.2": "https://www.pathofexile.com/forum/view-thread/3960375",
+    "0.5.3": "https://www.pathofexile.com/forum/view-thread/3968601",
+    "0.5.4": "https://www.pathofexile.com/forum/view-thread/3975218",
+    "0.5.4b": "https://www.pathofexile.com/forum/view-thread/3980516",
+    "0.5.4c": "https://www.pathofexile.com/forum/view-thread/3985152",
+    "0.5.4d": "https://www.pathofexile.com/forum/view-thread/3987607",
+    "0.5.4e": "https://www.pathofexile.com/forum/view-thread/3991222",
+    "0.5.4f": "https://www.pathofexile.com/forum/view-thread/3996513",
+    "0.5.5": "https://www.pathofexile.com/forum/view-thread/4000864",
+    "0.5.5b": "https://www.pathofexile.com/forum/view-thread/4004106",
+    "0.5.5c": "https://www.pathofexile.com/forum/view-thread/4006357",
+    "0.5.5d": "https://www.pathofexile.com/forum/view-thread/4008534",
+    "0.5.5e": "https://www.pathofexile.com/forum/view-thread/4009785",
+    "0.5.5f": "https://www.pathofexile.com/forum/view-thread/4012719"
+  }
+}

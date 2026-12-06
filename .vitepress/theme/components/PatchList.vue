@@ -12,7 +12,8 @@ const KIND_LABEL = { major: 'Major release', minor: 'Content patch', hotfix: 'Ho
 
 const shown = computed(() => props.patches.slice(0, props.limit))
 // Newest released patch (an upcoming one can sit above it)
-const latest = computed(() => props.patches.find((p) => !p.upcoming)?.version)
+const latest = computed(() => props.patches.find((p) => !p.upcoming))
+const key = (p) => p.version || p.wikiUrl
 
 // Relative dates need the visitor's "today", so they render client-side only
 const today = ref(null)
@@ -23,17 +24,17 @@ onMounted(() => {
 
 <template>
     <div v-if="shown.length" class="patch-list">
-        <a v-for="p in shown" :key="p.version" :href="p.notesUrl ?? p.wikiUrl" target="_blank" rel="noopener"
+        <a v-for="p in shown" :key="key(p)" :href="p.notesUrl ?? p.wikiUrl" target="_blank" rel="noopener"
             class="patch-card" :class="p.kind">
-            <div class="version">{{ p.version }}</div>
+            <div class="version">{{ p.version || 'New' }}</div>
             <div class="info">
                 <h4 class="title">
-                    {{ KIND_LABEL[p.kind] }}
+                    {{ p.title ?? KIND_LABEL[p.kind] }}
                     <span v-if="p.upcoming" class="tag upcoming">Upcoming</span>
-                    <span v-else-if="p.version === latest" class="tag latest">Latest</span>
+                    <span v-else-if="p === latest" class="tag latest">Latest</span>
                 </h4>
                 <p class="meta">
-                    {{ formatDate(p.date) }}
+                    {{ formatDate(p.date) }}<span v-if="p.source === 'steam'"> · via Steam</span>
                     <span v-if="today"> · {{ relativeDays(p.date, today) }}</span>
                 </p>
             </div>

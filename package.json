@@ -16,7 +16,8 @@
     "docs:preview": "vitepress preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "patches:update": "bun scripts/update-patches.ts"
   },
   "dependencies": {
     "tesseract.js": "^6.0.1",
