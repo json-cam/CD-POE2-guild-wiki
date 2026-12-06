@@ -187,7 +187,8 @@ describe("properties", () => {
   it("compareVersions is antisymmetric and zero only for equal versions", () => {
     fc.assert(
       fc.property(versionArb, versionArb, (a, b) => {
-        expect(Math.sign(compareVersions(a, b))).toBe(-Math.sign(compareVersions(b, a)));
+        // Sum, not negation: -Math.sign(0) is -0, which toBe treats as different from 0
+        expect(Math.sign(compareVersions(a, b)) + Math.sign(compareVersions(b, a))).toBe(0);
         expect(compareVersions(a, b) === 0).toBe(versionString(a) === versionString(b));
       }),
     );
