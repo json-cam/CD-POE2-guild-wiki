@@ -1,0 +1,121 @@
+{
+  "league": "Sample League",
+  "status": "active",
+  "startedAt": "2026-09-04",
+  "sample": true,
+  "entries": [
+    {
+      "id": "example-hexfist",
+      "player": "ExampleExile",
+      "character": "Sample_Hexfist",
+      "class": "Witch",
+      "ascendancy": "Infernalist",
+      "level": 97,
+      "levelReachedAt": "2026-10-20",
+      "mode": "softcore",
+      "pobLink": "https://pobb.in/",
+      "updatedAt": "2026-11-02",
+      "milestones": { "level90": "2026-09-19", "firstPinnacle": "2026-09-28" }
+    },
+    {
+      "id": "example-boltline",
+      "player": "PlaceholderPal",
+      "character": "Sample_Boltline",
+      "class": "Ranger",
+      "ascendancy": "Deadeye",
+      "level": 96,
+      "levelReachedAt": "2026-10-11",
+      "mode": "softcore",
+      "updatedAt": "2026-10-30"
+    },
+    {
+      "id": "example-quarterstaff",
+      "player": "DemoDuelist",
+      "character": "Sample_Staffwork",
+      "class": "Monk",
+      "ascendancy": "Invoker",
+      "level": 96,
+      "levelReachedAt": "2026-10-14",
+      "mode": "softcore",
+      "updatedAt": "2026-10-14"
+    },
+    {
+      "id": "example-ironwall",
+      "player": "TestTitan",
+      "character": "Sample_Ironwall",
+      "class": "Warrior",
+      "ascendancy": "Titan",
+      "level": 95,
+      "levelReachedAt": "2026-10-08",
+      "mode": "hardcore",
+      "pobLink": "https://pobb.in/",
+      "updatedAt": "2026-10-09"
+    },
+    {
+      "id": "example-spearhead",
+      "player": "ExampleExile",
+      "character": "Sample_Spearhead",
+      "class": "Huntress",
+      "ascendancy": "Amazon",
+      "level": 94,
+      "levelReachedAt": "2026-10-05",
+      "mode": "softcore",
+      "updatedAt": "2026-10-05"
+    },
+    {
+      "id": "example-crossfire",
+      "player": "MockMerc",
+      "character": "Sample_Crossfire",
+      "class": "Mercenary",
+      "ascendancy": "Witchhunter",
+      "level": 94,
+      "levelReachedAt": "2026-10-05",
+      "mode": "softcore",
+      "updatedAt": "2026-10-21"
+    },
+    {
+      "id": "example-frostbloom",
+      "player": "StandInSorc",
+      "character": "Sample_Frostbloom",
+      "class": "Sorceress",
+      "ascendancy": "Stormweaver",
+      "level": 92,
+      "levelReachedAt": "2026-09-30",
+      "mode": "ssf",
+      "updatedAt": "2026-10-01"
+    },
+    {
+      "id": "example-wildroot",
+      "player": "PlaceholderPal",
+      "character": "Sample_Wildroot",
+      "class": "Druid",
+      "ascendancy": "Shaman",
+      "level": 90,
+      "levelReachedAt": "2026-09-26",
+      "mode": "hardcore",
+      "updatedAt": "2026-09-26",
+      "milestones": { "level90": "2026-09-26" }
+    },
+    {
+      "id": "example-gravebound",
+      "player": "DemoDuelist",
+      "character": "Sample_Gravebound",
+      "class": "Witch",
+      "ascendancy": "Lich",
+      "level": 88,
+      "levelReachedAt": "2026-09-22",
+      "mode": "hcssf",
+      "updatedAt": "2026-09-23"
+    },
+    {
+      "id": "example-freshspawn",
+      "player": "NewbieSample",
+      "character": "Sample_Freshspawn",
+      "class": "Mercenary",
+      "level": 61,
+      "levelReachedAt": "2026-09-12",
+      "mode": "softcore",
+      "updatedAt": "2026-09-12"
+    }
+  ]
+}
