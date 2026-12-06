@@ -1,8 +1,10 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { CLASSES, MODES, MODE_LABEL } from '../leaderboard'
 import { localIsoDate } from '../dates'
-import { discordText, issueUrl, missingFields, parseCardText, toEntry } from '../submission'
+import {
+    MAX_UPLOAD_BYTES, buildFormData, discordText, issueUrl, missingFields, parseCardText, toEntry
+} from '../submission'
 
 const form = reactive({
     player: '',
@@ -22,12 +24,16 @@ const fromImage = reactive(new Set())
 const status = ref('idle') // idle | reading | done | error
 const progress = ref(0)
 const preview = ref('')
+const screenshot = ref(null) // the File, sent with the site form
+const sendState = ref('idle') // idle | sending | sent | failed
+const sendError = ref('')
 const copied = ref('')
 const dragging = ref(false)
 
 const ascendancies = computed(() => CLASSES[form.class] ?? [])
 const missing = computed(() => missingFields(form))
 const ready = computed(() => missing.value.length === 0)
+const canSend = computed(() => ready.value && screenshot.value && sendState.value !== 'sending')
 const today = () => localIsoDate()
 const entryJson = computed(() => JSON.stringify(toEntry(form, today()), null, 2))
 
@@ -39,6 +45,7 @@ async function handleFile(file) {
     if (!file || !file.type.startsWith('image/')) return
     if (preview.value) URL.revokeObjectURL(preview.value)
     preview.value = URL.createObjectURL(file)
+    screenshot.value = file
     status.value = 'reading'
     progress.value = 0
     try {
@@ -73,6 +80,28 @@ async function copy(text, what) {
     copied.value = what
     setTimeout(() => (copied.value = ''), 2000)
 }
+
+// Posts to Netlify Forms (declared in public/forms/leaderboard.html). No account needed.
+async function sendToSite() {
+    sendState.value = 'sending'
+    sendError.value = ''
+    try {
+        const { fitImage } = await import('../imageFile')
+        const file = await fitImage(screenshot.value, MAX_UPLOAD_BYTES)
+        const res = await fetch('/', { method: 'POST', body: buildFormData(form, file, file.name) })
+        if (!res.ok) throw new Error(`The site answered ${res.status}`)
+        sendState.value = 'sent'
+    } catch (e) {
+        console.error('Submission failed:', e)
+        sendError.value = e instanceof Error ? e.message : String(e)
+        sendState.value = 'failed'
+    }
+}
+
+// Editing after a send means a new submission
+watch([form, screenshot], () => {
+    if (sendState.value === 'sent') sendState.value = 'idle'
+})
 
 const openIssue = () => window.open(issueUrl(form), '_blank', 'noopener')
 
@@ -153,13 +182,28 @@ onBeforeUnmount(() => {
 
         <p v-if="!ready" class="missing">Still needed: {{ missing.join(', ') }}</p>
 
+        <p v-if="ready && !screenshot" class="missing">Add your screenshot to submit (it's your proof).</p>
+
         <div class="actions">
-            <button type="button" class="primary" :disabled="!ready" @click="openIssue">Submit on GitHub</button>
+            <button type="button" class="primary" :disabled="!canSend" @click="sendToSite">
+                {{ sendState === 'sending' ? 'Sending…' : 'Submit' }}
+            </button>
             <button type="button" :disabled="!ready" @click="copy(discordText(form), 'discord')">
                 {{ copied === 'discord' ? 'Copied!' : 'Copy for Discord' }}
             </button>
+            <button type="button" class="link" :disabled="!ready" @click="openIssue">Submit on GitHub</button>
         </div>
-        <p class="hint">Either way, attach your screenshot as proof.</p>
+
+        <p v-if="sendState === 'sent'" class="status ok" role="status">
+            ✓ Sent! A guild maintainer will check it and add it to the leaderboard.
+        </p>
+        <p v-else-if="sendState === 'failed'" class="status err" role="alert">
+            Couldn't send it ({{ sendError }}). Try again, or use Copy for Discord and post it with your screenshot.
+        </p>
+        <p v-else class="hint">
+            <strong>Submit</strong> sends these details and your screenshot to the guild maintainers, no account needed.
+            Prefer Discord? Copy the text, post it in the guild Discord and attach your screenshot.
+        </p>
 
         <details v-if="ready" class="maintainer">
             <summary>For maintainers: JSON entry</summary>
@@ -290,6 +334,17 @@ onBeforeUnmount(() => {
 
 .actions button.primary:not(:disabled):hover {
     background: var(--vp-button-brand-hover-bg);
+}
+
+.actions button.link {
+    border-color: transparent;
+    background: transparent;
+    color: var(--vp-c-text-2);
+    font-weight: 500;
+}
+
+.actions button.link:not(:disabled):hover {
+    color: var(--vp-c-brand);
 }
 
 .actions button:disabled {
