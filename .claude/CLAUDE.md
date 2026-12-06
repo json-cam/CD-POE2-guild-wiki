@@ -22,7 +22,9 @@ bun run docs:build     # production build (what Netlify runs)
 bun run docs:preview   # preview the built site
 bun run test:run       # run tests once
 bun run patches:update # refresh data/patches.json from the wiki (commit the result)
-bun run leaderboard:add <issue>  # add/update a leaderboard entry from a submission issue (needs gh)
+bun run leaderboard:add --netlify [<n>]       # list / add site form submissions (needs NETLIFY_AUTH_TOKEN)
+bun run leaderboard:add --discord --image <f>  # add the Discord message on the clipboard
+bun run leaderboard:add <issue>               # add a GitHub submission issue (needs gh)
 ```
 
 ## Layout
@@ -35,6 +37,8 @@ leaderboard/index.md             Guild leaderboard page (hidden until launch)
 leaderboard/submit.md            Submit-from-screenshot page (hidden until launch)
 data/leaderboard/*.json          Leaderboard data, one file per league (JSON only, never .md)
 public/                          Static assets served as-is (images, PDFs)
+public/forms/leaderboard.html    Static copy of the submit form so Netlify Forms detects it at deploy
+public/leaderboard/proofs/       Leaderboard screenshots saved by leaderboard:add
 .vitepress/config.mts            Site config: title, nav, sidebar, search
 .vitepress/theme/index.ts        Theme entry; registers global components
 .vitepress/theme/components/     Vue components (LinkCard, VideoCard, PdfDoc, ComingSoon, PatchList, PatchHistory, Leaderboard, SubmitCharacter)
@@ -47,6 +51,7 @@ scripts/leaderboard-add.ts       Maintainer command: submission issue -> league 
 .vitepress/theme/leaderboard.ts  Pure leaderboard logic (validate, rank, filter) and the class/ascendancy list
 .vitepress/theme/submission.ts   Pure screenshot-text parsing and submission outputs (issue URL, Discord text, JSON)
 .vitepress/theme/cardOcr.ts      Browser-only OCR wrapper (tesseract.js, lazy-loaded)
+.vitepress/theme/imageFile.ts    Browser-only: shrinks screenshots over Netlify's 8 MB form limit
 .github/workflows/               refresh-patches.yml: refresh snapshot or rebuild, twice a day (needs NETLIFY_BUILD_HOOK)
 .claude/                         Claude Code files (not published)
 ```
@@ -80,8 +85,8 @@ Phase 1 is a data-file leaderboard rendered at build time, with no API and no ba
 - Data flow: `data/leaderboard/*.json` → `leaderboard.data.ts` (reads files) → `leaderboard.ts` (`parseLeagues` validates and throws on any error) → `Leaderboard.vue`.
 - Invalid data fails the build with file, entry and field in the message. Unknown fields are errors, so typos get caught.
 - `CLASSES` in `leaderboard.ts` must be updated when a league adds ascendancies; check poe2wiki.net's Character class page. The screenshot parser uses the same list.
-- Submissions: `/leaderboard/submit` reads a character card screenshot with tesseract.js **in the browser** (nothing is uploaded), pre-fills a form, and the member picks the league type (never guessed from the image). Output: a pre-filled GitHub issue (`.github/ISSUE_TEMPLATE/leaderboard.yml`; URL params must match its field ids, and those fields must be text inputs because GitHub doesn't pre-fill dropdowns; `issueForm.test.ts` checks both), Discord text, or a JSON entry for maintainers.
-- Maintainers add submissions with `bun run leaderboard:add <issue>`: it parses the issue (`parseIssueBody`), finds the league file by name (or `--league <file>`), upserts by character name (`upsertEntry`: keeps id, milestones, PoB link and the earlier date at the same level), validates like the build, and asks before saving (`--dry-run`, `--yes`). Commit with `Closes #<issue>` to close the issue on push.
+- Submissions need no account. `/leaderboard/submit` reads a character card screenshot with tesseract.js **in the browser**, pre-fills a form, and the member picks the league type (never guessed from the image). **Submit** posts the form and screenshot to Netlify Forms (`fetch("/")` with `form-name=leaderboard`). Netlify only accepts fields declared in `public/forms/leaderboard.html`, so its inputs must match `formFields()` + `screenshot` + the `bot-field` honeypot (`netlifyForm.test.ts` checks this). Form detection must be on in the Netlify UI. Fallbacks: Discord text (`discordText`, read back by `parseDiscordText`), a pre-filled GitHub issue (`.github/ISSUE_TEMPLATE/leaderboard.yml`; URL params must match its field ids, and those fields must be text inputs because GitHub doesn't pre-fill dropdowns; `issueForm.test.ts` checks both), Discord text, or a JSON entry for maintainers.
+- Maintainers add submissions with `bun run leaderboard:add` (`--netlify <n>`, `--discord --image <file|url>`, or `<issue>`): it parses the submission (`parseFormData`, `parseDiscordText`, `parseIssueBody`), saves site-form and Discord screenshots to `public/leaderboard/proofs/<id>-<level>.<ext>` (Discord links expire, Netlify's may need auth; the build fails if a referenced file is missing), finds the league file by name (or `--league <file>`), upserts by character name (`upsertEntry`: keeps id, milestones, PoB link and the earlier date at the same level), validates like the build, and asks before saving (`--dry-run`, `--yes`). Commit with `Closes #<issue>` to close the issue on push.
 - OCR parsing anchors on the `Level <n> <class or ascendancy>` line: name above, league below. Upscaling made portrait noise worse, so images are read at original size.
 
 ## Known issues
