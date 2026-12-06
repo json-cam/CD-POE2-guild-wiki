@@ -41,6 +41,7 @@ export interface Entry {
   levelReachedAt: string;
   mode: Mode;
   pobLink?: string;
+  image?: string; // proof screenshot, shown as the row's thumbnail
   updatedAt: string;
   milestones?: Milestones;
 }
@@ -63,7 +64,7 @@ const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LEAGUE_KEYS = ["league", "status", "startedAt", "sample", "entries"];
 const ENTRY_KEYS = [
   "id", "player", "character", "class", "ascendancy", "level", "levelReachedAt",
-  "mode", "pobLink", "updatedAt", "milestones",
+  "mode", "pobLink", "image", "updatedAt", "milestones",
 ];
 const MILESTONE_KEYS = ["level90", "firstPinnacle"];
 
@@ -141,6 +142,7 @@ export function validateLeague(raw: unknown, file: string): string[] {
     }
     if (!MODES.includes(e.mode as Mode)) bad("mode", `must be one of: ${MODES.join(", ")}`);
     if (e.pobLink !== undefined && !isHttpsUrl(e.pobLink)) bad("pobLink", "must be an https:// link");
+    if (e.image !== undefined && !isHttpsUrl(e.image)) bad("image", "must be an https:// link");
 
     const dateField = (field: string, value: unknown, required: boolean) => {
       if (value === undefined && !required) return;
@@ -252,7 +254,7 @@ const sameEntry = (a: Entry, b: Entry) =>
 
 // Adds a submission, or updates the existing entry for the same character (names are unique in-game).
 // On update: keeps the id and milestones, keeps the PoB link if none was sent, and keeps the
-// earlier levelReachedAt when the level hasn't changed.
+// earlier levelReachedAt when the level hasn't changed. A new screenshot replaces the image.
 export function upsertEntry(league: League, incoming: Entry): UpsertResult {
   const warnings: string[] = [];
   const index = league.entries.findIndex((e) => e.character.toLowerCase() === incoming.character.toLowerCase());
@@ -289,6 +291,7 @@ export function upsertEntry(league: League, incoming: Entry): UpsertResult {
         : incoming.levelReachedAt,
     mode: incoming.mode,
     ...(incoming.pobLink || before.pobLink ? { pobLink: incoming.pobLink ?? before.pobLink } : {}),
+    ...(incoming.image || before.image ? { image: incoming.image ?? before.image } : {}),
     updatedAt: incoming.updatedAt,
   };
 

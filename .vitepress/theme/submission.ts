@@ -16,6 +16,7 @@ export interface Submission extends CardFields {
   mode: Mode | "";
   levelReachedAt: string;
   pobLink: string;
+  image?: string; // proof screenshot URL, from a submitted issue
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
@@ -139,6 +140,7 @@ export function toEntry(s: Submission, today: string): Entry {
     levelReachedAt: s.levelReachedAt,
     mode: s.mode as Mode,
     ...(s.pobLink.trim() ? { pobLink: s.pobLink.trim() } : {}),
+    ...(s.image ? { image: s.image } : {}),
     updatedAt: today,
   };
 }
@@ -154,6 +156,12 @@ export function parseMode(text: string): Mode | "" {
 export interface IssueSubmission {
   submission: Submission;
   hasProofImage: boolean;
+}
+
+// First image in a field: an <img src> (GitHub's upload format) or a markdown image
+function firstImageUrl(text: string): string {
+  const url = /<img\b[^>]*\bsrc="([^"]+)"/i.exec(text)?.[1] ?? /!\[[^\]]*\]\((\S+?)\)/.exec(text)?.[1] ?? "";
+  return /^https:\/\//.test(url) ? url : "";
 }
 
 // Reads the body GitHub renders from .github/ISSUE_TEMPLATE/leaderboard.yml
@@ -182,6 +190,7 @@ export function parseIssueBody(body: string): IssueSubmission {
       league: get("league name"),
       levelReachedAt: get("date"),
       pobLink: get("pob"),
+      image: firstImageUrl(get("proof")),
     },
     hasProofImage: /<img\b|!\[[^\]]*\]\(/i.test(get("proof")),
   };
