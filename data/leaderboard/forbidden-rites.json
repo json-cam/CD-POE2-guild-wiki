@@ -1,0 +1,51 @@
+{
+  "league": "Forbidden Rites",
+  "status": "active",
+  "startedAt": "2026-09-04",
+  "sample": true,
+  "entries": [
+    {
+      "id": "test-emberleaf-witch",
+      "player": "TestPlayer",
+      "character": "Test_Emberleaf",
+      "class": "Witch",
+      "ascendancy": "Infernalist",
+      "level": 68,
+      "levelReachedAt": "2026-11-28",
+      "mode": "softcore",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "test-stonejaw-warrior",
+      "player": "TestPlayer",
+      "character": "Test_Stonejaw",
+      "class": "Warrior",
+      "ascendancy": "Titan",
+      "level": 57,
+      "levelReachedAt": "2026-11-20",
+      "mode": "hardcore",
+      "updatedAt": "2026-11-21"
+    },
+    {
+      "id": "test-quickfeather-ranger",
+      "player": "TestPlayer",
+      "character": "Test_Quickfeather",
+      "class": "Ranger",
+      "ascendancy": "Deadeye",
+      "level": 41,
+      "levelReachedAt": "2026-11-15",
+      "mode": "ssf",
+      "updatedAt": "2026-11-15"
+    },
+    {
+      "id": "test-greenmoss-druid",
+      "player": "TestPlayer",
+      "character": "Test_Greenmoss",
+      "class": "Druid",
+      "level": 24,
+      "levelReachedAt": "2026-12-03",
+      "mode": "softcore",
+      "updatedAt": "2026-12-03"
+    }
+  ]
+}
