@@ -46,6 +46,18 @@
       "levelReachedAt": "2026-12-03",
       "mode": "softcore",
       "updatedAt": "2026-12-03"
+    },
+    {
+      "id": "jsonsmithy-warrior",
+      "player": "JSON",
+      "character": "JsonSmithy",
+      "class": "Warrior",
+      "ascendancy": "Smith of Kitava",
+      "level": 96,
+      "levelReachedAt": "2026-12-06",
+      "mode": "softcore",
+      "image": "/leaderboard/proofs/jsonsmithy-warrior-96.png",
+      "updatedAt": "2026-12-06"
     }
   ]
 }
