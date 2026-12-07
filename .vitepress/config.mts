@@ -11,11 +11,20 @@ export default defineConfig({
     },
     nav: [
       { text: "Home", link: "/" },
+      { text: "Leaderboard", link: "/leaderboard/" },
       { text: "Patches", link: "/patches/" },
       { text: "FAQ", link: "/faq/faq" },
       // { text: "Guides", link: "/guides/crafting-basics" },
     ],
     sidebar: [
+      {
+        text: "Guild",
+        collapsed: false,
+        items: [
+          { text: "Leaderboard", link: "/leaderboard/" },
+          { text: "Submit Your Character", link: "/leaderboard/submit" },
+        ],
+      },
       {
         text: "Game Updates",
         collapsed: false,

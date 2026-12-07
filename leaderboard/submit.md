@@ -1,7 +1,5 @@
 ---
 title: Submit Your Character
-# Hidden until launch, like the leaderboard
-search: false
 aside: false
 ---
 
