@@ -226,7 +226,7 @@ const leagues = files.map((file) => ({ file, league: JSON.parse(readFileSync(fil
 const leagueOption = option("--league");
 const target = leagueOption
   ? leagues.find((l) => path.resolve(l.file) === path.resolve(root, leagueOption) || path.resolve(l.file) === path.resolve(leagueOption))
-  : findLeagueByName(leagues, submission.league);
+  : findLeagueByName(leagues, submission.league)?.match;
 
 if (!target) {
   const known = leagues.map((l) => `  ${path.relative(root, l.file)}  ("${l.league.league}")`).join("\n");
@@ -237,10 +237,17 @@ if (!target) {
           `Create data/leaderboard/<league>.json first, or pass --league <file>.`,
   );
 }
+if (!leagueOption && !findLeagueByName(leagues, submission.league)?.exact) {
+  warnings.push(`League typed as "${submission.league}"; using the closest league, "${target.league.league}".`);
+}
 if (target.league.status === "archived") warnings.push(`"${target.league.league}" is archived.`);
 
 // Change. The screenshot's file name uses the entry's final id, which upsert decides.
-const today = localIsoDate();
+// Members ahead of your timezone can already be on tomorrow's date: accept up to one day ahead
+const localToday = localIsoDate();
+const tomorrow = localIsoDate(new Date(Date.now() + 86_400_000));
+const today =
+  submission.levelReachedAt > localToday && submission.levelReachedAt <= tomorrow ? submission.levelReachedAt : localToday;
 let result = upsertEntry(target.league, toEntry(submission, today));
 const image = source.image ? await loadImage(source.image) : null;
 let imagePath: string | null = null;
