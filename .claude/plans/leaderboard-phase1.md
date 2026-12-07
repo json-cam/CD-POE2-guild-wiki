@@ -25,7 +25,7 @@ Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `
 
 ## Launch checklist
 
-1. Add `data/leaderboard/<league>.json` for the 1.0 league with real, opt-in entries; delete `sample-league.json`.
+1. Add `data/leaderboard/<league>.json` for the 1.0 league with real, opt-in entries. `forbidden-rites.json` (the 0.5.5 event league, Sep 4 to Dec 11) is a test board with `Test_*` dummy entries and `"sample": true`: delete it, or remove the dummies and the flag and set it to `archived`.
 2. In `leaderboard/index.md` and `leaderboard/submit.md`, remove `search: false`.
    Test the submit page with a few real screenshots first (full-screen character select, unascended, HC/SSF) and check the GitHub issue form pre-fills the dropdowns.
 3. Add the page to `nav` and `sidebar` in `.vitepress/config.mts`, and a home feature card in `index.md`.
