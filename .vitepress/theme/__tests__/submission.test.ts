@@ -1,7 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { validateLeague } from "../leaderboard";
+import fc from "fast-check";
+import { CLASSES, MODES, isProofPath, validateLeague } from "../leaderboard";
 import {
+  FORM_FILE,
+  FORM_NAME,
+  HONEYPOT,
+  buildFormData,
   discordText,
+  formFields,
+  imageExt,
+  parseDiscordText,
+  parseFormData,
+  proofPath,
   issueUrl,
   missingFields,
   parseCardText,
@@ -124,6 +134,7 @@ describe("outputs", () => {
   it("discordText follows the channel template", () => {
     expect(discordText(submission({ pobLink: "https://pobb.in/x" }))).toBe(
       [
+        "Player: Hexfist",
         "Character: TheHoundHunter",
         "Class / Ascendancy: Huntress / Spirit Walker",
         "Level: 39 (reached on 2026-12-20)",
@@ -274,5 +285,125 @@ describe("parseMode", () => {
     expect(parseMode("hcssf")).toBe("hcssf");
     expect(parseMode("ssf")).toBe("ssf");
     expect(parseMode("ruthless")).toBe("");
+  });
+});
+
+describe("site form", () => {
+  it("buildFormData sends the form name, every field, an empty honeypot and the screenshot", async () => {
+    const shot = new Blob(["png"], { type: "image/png" });
+    const body = buildFormData(submission(), shot, "card.png");
+    expect(body.get("form-name")).toBe(FORM_NAME);
+    for (const [key, value] of Object.entries(formFields(submission()))) expect(body.get(key)).toBe(value);
+    expect(body.get(HONEYPOT)).toBe("");
+    const file = body.get(FORM_FILE) as File;
+    expect(file.name).toBe("card.png");
+    expect(await file.text()).toBe("png");
+  });
+
+  it("buildFormData works without a screenshot", () => {
+    expect(buildFormData(submission(), null).has(FORM_FILE)).toBe(false);
+  });
+
+  // What the Netlify API returns for a submission of our form
+  const apiData = (over: Record<string, unknown> = {}) => ({
+    ...formFields(submission()),
+    [FORM_FILE]: { filename: "card.png", type: "image/png", size: 1234, url: "https://files.netlify.com/x/card.png" },
+    ip: "203.0.113.1",
+    user_agent: "Mozilla/5.0",
+    ...over,
+  });
+
+  it("parseFormData reads back what the page sent", () => {
+    const { submission: s, imageUrl } = parseFormData(apiData());
+    expect(s).toEqual(submission());
+    expect(imageUrl).toBe("https://files.netlify.com/x/card.png");
+  });
+
+  it("parseFormData accepts a plain url for the file and ignores non-https or missing files", () => {
+    expect(parseFormData(apiData({ [FORM_FILE]: "https://x/y.png" })).imageUrl).toBe("https://x/y.png");
+    expect(parseFormData(apiData({ [FORM_FILE]: "http://x/y.png" })).imageUrl).toBe("");
+    expect(parseFormData(apiData({ [FORM_FILE]: null })).imageUrl).toBe("");
+    expect(parseFormData({}).submission).toMatchObject({ player: "", level: null, mode: "" });
+  });
+
+  it("parseFormData normalises typed class names and trims", () => {
+    const { submission: s } = parseFormData(apiData({ class: " huntress ", ascendancy: "spirit walker", level: "39 " }));
+    expect(s).toMatchObject({ class: "Huntress", ascendancy: "Spirit Walker", level: 39 });
+  });
+});
+
+describe("parseDiscordText", () => {
+  it("reads back discordText", () => {
+    const s = submission({ pobLink: "https://pobb.in/x" });
+    expect(parseDiscordText(discordText(s))).toEqual(s);
+  });
+
+  it("reads back any valid submission (property)", () => {
+    const name = fc.stringMatching(/^[A-Za-z_]{3,20}$/);
+    const classAsc = fc.constantFrom(
+      ...Object.entries(CLASSES).flatMap(([c, ascs]) => [[c, ""], ...ascs.map((a) => [c, a])]),
+    );
+    fc.assert(
+      fc.property(
+        name,
+        name,
+        classAsc,
+        fc.integer({ min: 1, max: 100 }),
+        fc.constantFrom(...MODES),
+        fc.constantFrom("", "https://pobb.in/abc"),
+        (player, character, [cls, asc], level, mode, pobLink) => {
+          const s = submission({ player, character, class: cls, ascendancy: asc, level, mode, pobLink });
+          expect(parseDiscordText(discordText(s))).toEqual(s);
+        },
+      ),
+    );
+  });
+
+  it("tolerates Discord quoting, bold and extra chat", () => {
+    const text = [
+      "hey here's mine!",
+      "> **Player:** Hexfist",
+      "> **Character:** TheHoundHunter",
+      "> **Class / Ascendancy:** Huntress",
+      "> **Level:** 92",
+      "> **League:** Forbidden Rites (HC SSF)",
+    ].join("\n");
+    expect(parseDiscordText(text)).toMatchObject({
+      player: "Hexfist",
+      class: "Huntress",
+      ascendancy: "",
+      level: 92,
+      mode: "hcssf",
+      league: "Forbidden Rites",
+      levelReachedAt: "",
+    });
+  });
+
+  it("reads the page's template", () => {
+    const template = [
+      "Player: YourDiscordName",
+      "Character: YourCharacterName",
+      "Class / Ascendancy: Witch / Infernalist",
+      "Level: 94 (reached on 2026-12-20)",
+      "League: Forbidden Rites (Softcore)",
+      "PoB link: https://pobb.in/abc",
+    ].join("\n");
+    expect(missingFields(parseDiscordText(template))).toEqual([]);
+  });
+});
+
+describe("screenshot files", () => {
+  it("imageExt prefers the content type, then the name", () => {
+    expect(imageExt("image/png")).toBe("png");
+    expect(imageExt("image/jpeg; charset=binary")).toBe("jpg");
+    expect(imageExt("application/octet-stream", "/a/card.JPEG?x=1")).toBe("jpg");
+    expect(imageExt("", "shot.webp")).toBe("webp");
+    expect(imageExt("text/html", "page.html")).toBeNull();
+  });
+
+  it("proofPath gives a path the leaderboard accepts", () => {
+    const p = proofPath("thehoundhunter-huntress", 39, "png");
+    expect(p).toBe("/leaderboard/proofs/thehoundhunter-huntress-39.png");
+    expect(isProofPath(p)).toBe(true);
   });
 });

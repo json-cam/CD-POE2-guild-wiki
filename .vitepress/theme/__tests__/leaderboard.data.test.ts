@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import loader from "../leaderboard.data";
+import loader, { missingProofs } from "../leaderboard.data";
+import { mkdirSync } from "node:fs";
 
 let dir: string;
 
@@ -70,5 +71,23 @@ describe("leaderboard loader", () => {
       .map((f) => path.join(dataDir, f));
     expect(files.length).toBeGreaterThan(0);
     expect(() => loader.load(files)).not.toThrow();
+  });
+});
+
+describe("screenshot files", () => {
+  const withImage = (image: string) =>
+    ({ ...valid, entries: [{ ...valid.entries[0], image }] }) as unknown as Parameters<typeof missingProofs>[0][number];
+
+  it("reports screenshots stored in the site that don't exist", () => {
+    mkdirSync(path.join(dir, "leaderboard/proofs"), { recursive: true });
+    writeFileSync(path.join(dir, "leaderboard/proofs/here-94.png"), "x");
+    expect(missingProofs([withImage("/leaderboard/proofs/here-94.png")], dir)).toEqual([]);
+    expect(missingProofs([withImage("/leaderboard/proofs/gone-94.png")], dir)).toEqual([
+      "Test League: hexfist-witch: image file not found: public/leaderboard/proofs/gone-94.png",
+    ]);
+  });
+
+  it("ignores linked screenshots", () => {
+    expect(missingProofs([withImage("https://example.com/x.png")], dir)).toEqual([]);
   });
 });

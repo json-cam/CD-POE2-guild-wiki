@@ -7,12 +7,12 @@ aside: false
 
 # 📸 Submit Your Character
 
-Add a screenshot of your character (the card with name, level, ascendancy and league, as on the character select screen). We'll read what we can and fill in the form. Check the highlighted fields, pick your **league type**, and send it.
+Add a screenshot of your character (the card with name, level, ascendancy and league, as on the character select screen). We'll read what we can and fill in the form. Check the highlighted fields, pick your **league type**, and press **Submit**. No account needed.
 
 <SubmitCharacter />
 
-::: tip Your screenshot stays on your device
-The screenshot is read in your browser and never uploaded by this page. You attach it yourself as proof when you submit.
+::: tip What happens to your screenshot
+Reading the screenshot happens in your browser. It's only sent when you press **Submit**, together with the form, so a maintainer can check it. Accepted screenshots are shown on the leaderboard next to your character.
 :::
 
 [← Back to the leaderboard](./)

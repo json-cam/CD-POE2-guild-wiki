@@ -62,12 +62,64 @@ describe("SubmitCharacter", () => {
     await upload(w);
     await field(w, "Player").find("input").setValue("Hexfist");
     await field(w, "League type").find("select").setValue("ssf");
-    await w.find("button.primary").trigger("click");
+    await w.find("button.link").trigger("click");
 
     const url = new URL(open.mock.calls[0][0] as string);
     expect(url.searchParams.get("mode")).toBe("SSF");
     expect(url.searchParams.get("league")).toBe("Forbidden Rites");
     open.mockRestore();
+  });
+
+  it("submits the form and screenshot to the site", async () => {
+    const fetch = vi.fn(async () => new Response("ok"));
+    vi.stubGlobal("fetch", fetch);
+    const w = mount(SubmitCharacter);
+    await upload(w);
+    await field(w, "Player").find("input").setValue("Hexfist");
+    await field(w, "League type").find("select").setValue("hardcore");
+    await w.find("button.primary").trigger("click");
+    await vi.waitFor(() => expect(w.find(".status.ok[role=status]").exists()).toBe(true));
+
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/");
+    const body = init.body as FormData;
+    expect(body.get("form-name")).toBe("leaderboard");
+    expect(body.get("character")).toBe("TheHoundHunter");
+    expect(body.get("mode")).toBe("Hardcore");
+    expect((body.get("screenshot") as File).name).toBe("card.png");
+    expect(w.text()).toContain("Sent!");
+
+    // Editing afterwards allows sending again
+    await field(w, "Level").find("input").setValue(40);
+    expect(w.text()).not.toContain("Sent!");
+    vi.unstubAllGlobals();
+  });
+
+  it("explains a failed send and points to Discord", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 404 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const w = mount(SubmitCharacter);
+    await upload(w);
+    await field(w, "Player").find("input").setValue("Hexfist");
+    await field(w, "League type").find("select").setValue("hardcore");
+    await w.find("button.primary").trigger("click");
+    await vi.waitFor(() => expect(w.find("[role=alert]").exists()).toBe(true));
+    expect(w.find("[role=alert]").text()).toContain("404");
+    expect(w.find("[role=alert]").text()).toContain("Copy for Discord");
+    vi.unstubAllGlobals();
+  });
+
+  it("needs a screenshot to submit to the site", async () => {
+    const w = mount(SubmitCharacter);
+    await field(w, "Player").find("input").setValue("Hexfist");
+    await field(w, "Character").find("input").setValue("TheHoundHunter");
+    await field(w, "Class").find("select").setValue("Huntress");
+    await field(w, "Level").find("input").setValue(39);
+    await field(w, "League").find("input").setValue("Forbidden Rites");
+    await field(w, "League type").find("select").setValue("hardcore");
+    expect(w.find("button.primary").attributes("disabled")).toBeDefined();
+    expect(w.find("button.link").attributes("disabled")).toBeUndefined();
+    expect(w.text()).toContain("Add your screenshot to submit");
   });
 
   it("clears the ascendancy when the class changes to one without it", async () => {

@@ -17,16 +17,17 @@ Who's pushing deepest this league? Ranked by character level. If two characters 
 
 ## How to get on the board
 
-The quickest way: [submit your character from a screenshot](./submit). We read the details from your screenshot, you check them and pick your league type, then send it via GitHub or Discord.
+The quickest way: [submit your character from a screenshot](./submit). We read the details from your screenshot, you check them and pick your league type, then press **Submit**. No account needed.
 
-Or post in the guild Discord's `#leaderboard` channel using this template:
+Or post in the guild Discord's `#leaderboard` channel with your screenshot, using this template (the PoB line is optional):
 
 ```text
+Player: YourDiscordName
 Character: YourCharacterName
 Class / Ascendancy: Witch / Infernalist
 Level: 94 (reached on 2026-12-20)
 League: Forbidden Rites (Softcore / Hardcore / SSF / HC SSF)
-PoB link (optional): https://pobb.in/...
+PoB link: https://pobb.in/...
 + screenshot of your character select screen
 ```
 

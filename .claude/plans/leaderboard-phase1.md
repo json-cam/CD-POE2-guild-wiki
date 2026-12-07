@@ -9,15 +9,19 @@ Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `
 - One entry per character: alts and multiple modes allowed.
 - Default view: all modes, with mode and class filters.
 - Hidden with sample data until the 1.0 league starts (2026-12-11).
-- Submissions: Discord template on the page, plus a GitHub issue form (`.github/ISSUE_TEMPLATE/leaderboard.yml`). PoB link encouraged, not required.
+- Submissions (2026-12-06): no account needed. The submit page's **Submit** button posts to Netlify Forms (form `leaderboard`, declared in `public/forms/leaderboard.html`; free and unlimited on credit plans, 8 MB per request, honeypot + Akismet). Fallback: "Copy for Discord" text posted with the screenshot. The GitHub issue form stays as an option. PoB link encouraged, not required.
+- Screenshots from the site form and Discord are saved into the site (`public/leaderboard/proofs/<id>-<level>.<ext>`): Discord links expire and Netlify file links may need a login. GitHub issue screenshots stay as links.
 - Screenshot submit page (`/leaderboard/submit`): in-browser OCR (tesseract.js) pre-fills the form from the character card; league name is read from the image, league type is always chosen by the member. Screenshots are proof only; OCR doesn't verify them, so a maintainer still reviews every entry.
 
 ## Maintainer workflow
 
-1. A member submits via `/leaderboard/submit` (or the issue form directly); the issue gets the `leaderboard` label.
-2. Check the screenshot proof in the issue.
-3. Run `bun run leaderboard:add <issue>`, review the change and warnings, answer `y`.
-4. Commit with the suggested message (includes `Closes #<issue>`) and push. Netlify rebuilds and the issue closes.
+1. A member submits via `/leaderboard/submit` (site form), posts in Discord, or opens the issue form.
+2. Add it, reviewing the screenshot, change and warnings before answering `y`:
+   - Site form: `bun run leaderboard:add --netlify` lists submissions; `--netlify <number>` adds one. Needs `NETLIFY_AUTH_TOKEN` (Netlify: User settings > Applications > Personal access tokens).
+   - Discord: copy the message, save the screenshot (or copy its link within a day), then `bun run leaderboard:add --discord --image <file|url>` (reads the message from the clipboard; `--message <file>` otherwise).
+   - GitHub: `bun run leaderboard:add <issue>`.
+3. Commit with the suggested message (it includes the screenshot file, and `Closes #<issue>` for issues) and push. Netlify rebuilds.
+4. Site form: delete the submission in Netlify's Forms tab once it's live.
 
 ## Launch checklist
 
@@ -27,6 +31,7 @@ Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `
 3. Add the page to `nav` and `sidebar` in `.vitepress/config.mts`, and a home feature card in `index.md`.
 4. Replace the placeholder Discord link in `config.mts` (the page tells members to post in `#leaderboard`).
 5. Create a `leaderboard` label on GitHub so issue-form submissions are tagged.
+6. Netlify: turn on form detection (Project configuration > Forms), deploy, and check the `leaderboard` form appears. Optionally add a submission notification (email or Slack) under Forms > Submission notifications. Send one test submission and add it with `leaderboard:add --netlify`.
 
 ## Goal
 
@@ -98,7 +103,7 @@ One file per league, e.g. `data/leaderboard/dawn-of-the-hunt.json` (example valu
 | `levelReachedAt` | yes | ISO date the current level was reached; used for tie-breaks |
 | `mode` | yes | `softcore`, `hardcore`, `ssf` or `hcssf` |
 | `pobLink` | no | Proof and build reference; pobb.in or a PoB code link |
-| `image` | no | Proof screenshot URL (https), set by `leaderboard:add` from the issue; shown as the row thumbnail, cropped to the card's portrait |
+| `image` | no | Proof screenshot: a file in the site (`/leaderboard/proofs/...`, must exist) or an https link (GitHub issues). Set by `leaderboard:add`; shown as the row thumbnail, cropped to the card's portrait |
 | `updatedAt` | yes | ISO date the entry was last edited (shown as "last updated", not used for ranking) |
 | `milestones` | no | ISO dates for race boards; must not be before the league's `startedAt` |
 
@@ -120,9 +125,9 @@ Top 3 get gold, silver and bronze styling. The page shows "last updated" (the ne
 
 ## Submission workflow
 
-1. Members post updates in a Discord `#leaderboard` channel using a pinned template (character, class, ascendancy, level, mode, PoB link, screenshot).
+1. Members submit on `/leaderboard/submit` (Netlify Forms, no account), or post in a Discord `#leaderboard` channel using the template (player, character, class, ascendancy, level, mode, PoB link, screenshot).
 2. Optional: a GitHub Issue Form (`.github/ISSUE_TEMPLATE/leaderboard.yml`) with the same fields, for members who prefer it.
-3. A maintainer updates the JSON and pushes, and Netlify rebuilds.
+3. A maintainer runs `leaderboard:add`, commits and pushes, and Netlify rebuilds.
 
 Rules to publish on the page: what counts as proof, how often to update, tie-break order, and that maintainers can remove entries.
 
