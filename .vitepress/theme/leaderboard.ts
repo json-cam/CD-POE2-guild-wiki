@@ -311,8 +311,38 @@ export function upsertEntry(league: League, incoming: Entry): UpsertResult {
   return { league: { ...league, entries }, action: "updated", entry, before, warnings };
 }
 
-// Matches a league by name, ignoring case and spacing
-export function findLeagueByName<T extends { league: League }>(leagues: T[], name: string): T | undefined {
-  const key = name.toLowerCase().replace(/\s+/g, " ").trim();
-  return leagues.find((l) => l.league.league.toLowerCase().replace(/\s+/g, " ").trim() === key);
+// Letters and digits only, lowercase: "Forbidden  Rites!" -> "forbiddenrites"
+const leagueKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function editDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row.push(Math.min(prev.at(j)! + 1, row.at(j - 1)! + 1, prev.at(j - 1)! + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    }
+    prev = row;
+  }
+  return prev.at(b.length)!;
+}
+
+// Matches a league by name, ignoring case, spacing and punctuation. Falls back to the one
+// closest name when a typed or misread name is a few letters off ("Forbidden Rights");
+// `exact: false` tells the caller to warn. Ties or nothing close enough: no match.
+export function findLeagueByName<T extends { league: League }>(
+  leagues: T[],
+  name: string,
+): { match: T; exact: boolean } | undefined {
+  const key = leagueKey(name);
+  if (!key) return undefined;
+  const exact = leagues.find((l) => leagueKey(l.league.league) === key);
+  if (exact) return { match: exact, exact: true };
+
+  const scored = leagues
+    .map((l) => ({ l, d: editDistance(key, leagueKey(l.league.league)) }))
+    .sort((a, b) => a.d - b.d);
+  const best = scored.at(0);
+  const limit = Math.max(2, Math.floor(key.length / 5));
+  if (!best || best.d > limit || scored.at(1)?.d === best.d) return undefined;
+  return { match: best.l, exact: false };
 }

@@ -256,10 +256,41 @@ describe("upsertEntry", () => {
 });
 
 describe("findLeagueByName", () => {
-  it("matches ignoring case and extra spaces", () => {
-    const leagues = [{ file: "a", league: league([], { league: "Forbidden Rites" }) as League }];
-    expect(findLeagueByName(leagues, "  forbidden   rites ")?.file).toBe("a");
-    expect(findLeagueByName(leagues, "Standard")).toBeUndefined();
+  const leagues = [
+    { file: "a", league: { league: "Forbidden Rites" } as League },
+    { file: "b", league: { league: "Hardcore Forbidden Rites" } as League },
+    { file: "c", league: { league: "Runes of Aldur" } as League },
+  ];
+  const find = (name: string) => {
+    const r = findLeagueByName(leagues, name);
+    return r && { file: r.match.file, exact: r.exact };
+  };
+
+  it("matches ignoring case, spacing and punctuation", () => {
+    expect(find("  forbidden   rites ")).toEqual({ file: "a", exact: true });
+    expect(find("Forbidden Rites!")).toEqual({ file: "a", exact: true });
+    expect(find("HARDCORE forbidden rites")).toEqual({ file: "b", exact: true });
+  });
+
+  it("falls back to a close name, flagged as not exact", () => {
+    expect(find("Forbidden Rights")).toEqual({ file: "a", exact: false });
+    expect(find("Forbiden Rites")).toEqual({ file: "a", exact: false });
+    expect(find("Runes of Aldor")).toEqual({ file: "c", exact: false });
+  });
+
+  it("doesn't guess when nothing is close", () => {
+    expect(find("Standard")).toBeUndefined();
+    expect(find("Rites")).toBeUndefined();
+    expect(find("")).toBeUndefined();
+  });
+
+  it("doesn't guess between two equally close leagues", () => {
+    const two = [
+      { file: "x", league: { league: "Ember League A" } as League },
+      { file: "y", league: { league: "Ember League B" } as League },
+    ];
+    expect(findLeagueByName(two, "Ember Leage A")?.match.file).toBe("x");
+    expect(findLeagueByName(two, "Ember League C")).toBeUndefined();
   });
 });
 
