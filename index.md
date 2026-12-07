@@ -28,9 +28,16 @@ features:
 
 <script setup>
 import { data } from './.vitepress/theme/patches.data.ts'
+import { data as board } from './.vitepress/theme/leaderboard.data.ts'
+
+const homeTabs = [
+  { id: 'patches', label: '📝 Patch Notes' },
+  { id: 'leaderboard', label: '🏆 Leaderboard' },
+]
 </script>
 
-## 📝 Latest PoE2 Patch Notes
+<Tabs name="home" :tabs="homeTabs">
+<template #patches>
 
 <PatchList :patches="data.latest" :limit="5">
   <LinkCard
@@ -42,6 +49,16 @@ import { data } from './.vitepress/theme/patches.data.ts'
 </PatchList>
 
 [Full patch history →](/patches/)
+
+</template>
+<template #leaderboard>
+
+<Leaderboard :leagues="board.leagues" :limit="10" />
+
+[Full leaderboard and how to get on it →](/leaderboard/)
+
+</template>
+</Tabs>
 
 <LinkCard
   title="Official PoE2 Website"

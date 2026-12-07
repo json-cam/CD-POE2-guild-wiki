@@ -7,6 +7,7 @@ import PatchHistory from "./components/PatchHistory.vue";
 import PatchList from "./components/PatchList.vue";
 import PdfDoc from "./components/PdfDoc.vue";
 import SubmitCharacter from "./components/SubmitCharacter.vue";
+import Tabs from "./components/Tabs.vue";
 import VideoCard from "./components/VideoCard.vue";
 
 export default {
@@ -24,6 +25,7 @@ export default {
     app.component("PatchList", PatchList);
     app.component("PdfDoc", PdfDoc);
     app.component("SubmitCharacter", SubmitCharacter);
+    app.component("Tabs", Tabs);
     app.component("VideoCard", VideoCard);
   },
 };

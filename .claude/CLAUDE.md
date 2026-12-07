@@ -30,7 +30,7 @@ bun run leaderboard:add <issue>               # add a GitHub submission issue (n
 ## Layout
 
 ```
-index.md                         Home page (hero + feature cards + patch notes)
+index.md                         Home page (hero + feature cards + tabs: patch notes, leaderboard top 10)
 fundamentals/ resources/ levelingGuides/   Content pages (Markdown)
 patches/index.md                 Patch history page (data from patches.data.ts)
 leaderboard/index.md             Guild leaderboard page (hidden until launch)
@@ -41,7 +41,7 @@ public/forms/leaderboard.html    Static copy of the submit form so Netlify Forms
 public/leaderboard/proofs/       Leaderboard screenshots saved by leaderboard:add
 .vitepress/config.mts            Site config: title, nav, sidebar, search
 .vitepress/theme/index.ts        Theme entry; registers global components
-.vitepress/theme/components/     Vue components (LinkCard, VideoCard, PdfDoc, ComingSoon, PatchList, PatchHistory, Leaderboard, SubmitCharacter)
+.vitepress/theme/components/     Vue components (LinkCard, VideoCard, PdfDoc, ComingSoon, PatchList, PatchHistory, Leaderboard, SubmitCharacter, Tabs)
 .vitepress/theme/*.data.ts       VitePress build-time data loaders
 .vitepress/theme/patches.ts      Pure patch logic (parse, sort, group, Steam merge), tested in __tests__/
 .vitepress/theme/patchSources.ts Network fetchers: poe2wiki.net (snapshot only) and Steam news
