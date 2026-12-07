@@ -33,8 +33,8 @@ bun run leaderboard:add <issue>               # add a GitHub submission issue (n
 index.md                         Home page (hero + feature cards + tabs: patch notes, leaderboard top 10)
 fundamentals/ resources/ levelingGuides/   Content pages (Markdown)
 patches/index.md                 Patch history page (data from patches.data.ts)
-leaderboard/index.md             Guild leaderboard page (hidden until launch)
-leaderboard/submit.md            Submit-from-screenshot page (hidden until launch)
+leaderboard/index.md             Guild leaderboard page (nav, sidebar and home page tab)
+leaderboard/submit.md            Submit-from-screenshot page (sidebar, linked from the leaderboard)
 data/leaderboard/*.json          Leaderboard data, one file per league (JSON only, never .md)
 public/                          Static assets served as-is (images, PDFs)
 public/forms/leaderboard.html    Static copy of the submit form so Netlify Forms detects it at deploy
