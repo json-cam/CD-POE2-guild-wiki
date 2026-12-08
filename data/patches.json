@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-05",
+  "fetchedAt": "2026-12-08",
   "versions": [
     {
       "version": "0.1.0",
@@ -256,6 +256,14 @@
     {
       "version": "0.5.5f",
       "releaseDate": "2026-11-05 00:00:00"
+    },
+    {
+      "version": "0.5.5h",
+      "releaseDate": "2026-11-17 00:00:00"
+    },
+    {
+      "version": "1.0.0",
+      "releaseDate": "2026-12-08 00:00:00"
     }
   ],
   "notesUrls": {
@@ -321,6 +329,7 @@
     "0.5.5c": "https://www.pathofexile.com/forum/view-thread/4006357",
     "0.5.5d": "https://www.pathofexile.com/forum/view-thread/4008534",
     "0.5.5e": "https://www.pathofexile.com/forum/view-thread/4009785",
-    "0.5.5f": "https://www.pathofexile.com/forum/view-thread/4012719"
+    "0.5.5f": "https://www.pathofexile.com/forum/view-thread/4012719",
+    "0.5.5h": "https://www.pathofexile.com/forum/view-thread/4016665"
   }
 }
