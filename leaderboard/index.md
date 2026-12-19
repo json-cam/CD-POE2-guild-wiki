@@ -1,7 +1,5 @@
 ---
 title: Guild Leaderboard
-# Hidden until launch: not in nav, sidebar or site search
-search: false
 aside: false
 ---
 

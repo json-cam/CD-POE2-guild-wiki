@@ -55,6 +55,17 @@ describe("Leaderboard", () => {
     expect(ranksAndChars(w)).toEqual(["1:Char-a", "2:Char-b", "3:Char-c", "3:Char-d", "5:Char-e"]);
   });
 
+  it("shows only the top rows with a limit, and says so", async () => {
+    const w = mount(Leaderboard, { props: { leagues: [current], limit: 3 } });
+    expect(ranksAndChars(w)).toEqual(["1:Char-a", "2:Char-b", "3:Char-c"]);
+    expect(w.text()).toContain("Showing the top 3 of 5.");
+
+    // The limit applies after filters, with ranks recomputed
+    await w.find(".controls select").setValue("hardcore");
+    expect(ranksAndChars(w)).toEqual(["1:Char-b", "2:Char-e"]);
+    expect(w.text()).not.toContain("Showing the top");
+  });
+
   it("styles the top 3 ranks", () => {
     const w = mount(Leaderboard, { props: { leagues: [current] } });
     expect(rowsOf(w).map((r) => r.classes().find((c) => ["gold", "silver", "bronze"].includes(c)) ?? "")).toEqual([

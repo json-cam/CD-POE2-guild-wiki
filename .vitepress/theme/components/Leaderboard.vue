@@ -4,7 +4,9 @@ import { CLASSES, MODES, MODE_LABEL, filterEntries, lastUpdated, rankEntries } f
 
 const props = defineProps({
     // Validated leagues, active first (see leaderboard.data.ts)
-    leagues: { type: Array, default: () => [] }
+    leagues: { type: Array, default: () => [] },
+    // Show only the top N rows (0 = all), e.g. on the home page
+    limit: { type: Number, default: 0 }
 })
 
 const leagueName = ref(props.leagues[0]?.league ?? '')
@@ -12,9 +14,10 @@ const mode = ref('')
 const cls = ref('')
 
 const league = computed(() => props.leagues.find((l) => l.league === leagueName.value))
-const rows = computed(() =>
+const ranked = computed(() =>
     league.value ? rankEntries(filterEntries(league.value.entries, { mode: mode.value, class: cls.value })) : []
 )
+const rows = computed(() => (props.limit > 0 ? ranked.value.slice(0, props.limit) : ranked.value))
 const updated = computed(() => (league.value ? lastUpdated(league.value) : null))
 
 // Only offer classes that appear in the selected league
@@ -114,6 +117,9 @@ const MEDAL = { 1: 'gold', 2: 'silver', 3: 'bronze' }
                 </table>
             </div>
 
+            <p v-if="rows.length < ranked.length" class="updated">
+                Showing the top {{ rows.length }} of {{ ranked.length }}.
+            </p>
             <p v-if="updated" class="updated">
                 {{ league.league }} · started {{ league.startedAt }} · last updated {{ updated }}
             </p>

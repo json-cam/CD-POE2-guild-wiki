@@ -8,7 +8,7 @@ Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `
 - Ties: earliest `levelReachedAt` wins; exact ties share a rank (1, 1, 3). Ranks are recomputed after filters.
 - One entry per character: alts and multiple modes allowed.
 - Default view: all modes, with mode and class filters.
-- Hidden with sample data until the 1.0 league starts (2026-12-11).
+- Hidden with sample data until the 1.0 league starts (2026-12-11). Changed 2026-12-07: made public early on the Forbidden Rites test board, so the guild can try it before 1.0.
 - Submissions (2026-12-06): no account needed. The submit page's **Submit** button posts to Netlify Forms (form `leaderboard`, declared in `public/forms/leaderboard.html`; free and unlimited on credit plans, 8 MB per request, honeypot + Akismet). Fallback: "Copy for Discord" text posted with the screenshot. The GitHub issue form stays as an option. PoB link encouraged, not required.
 - Screenshots from the site form and Discord are saved into the site (`public/leaderboard/proofs/<id>-<level>.<ext>`): Discord links expire and Netlify file links may need a login. GitHub issue screenshots stay as links.
 - Screenshot submit page (`/leaderboard/submit`): in-browser OCR (tesseract.js) pre-fills the form from the character card; league name is read from the image, league type is always chosen by the member. Screenshots are proof only; OCR doesn't verify them, so a maintainer still reviews every entry.
@@ -26,9 +26,9 @@ Status: built on branch `leaderboard-phase1` (2026-12-05). The page is live at `
 ## Launch checklist
 
 1. Add `data/leaderboard/<league>.json` for the 1.0 league with real, opt-in entries. `forbidden-rites.json` (the 0.5.5 event league, Sep 4 to Dec 11) is a test board with `Test_*` dummy entries and `"sample": true`: delete it, or remove the dummies and the flag and set it to `archived`.
-2. In `leaderboard/index.md` and `leaderboard/submit.md`, remove `search: false`.
+2. ~~Remove `search: false` from the leaderboard pages.~~ Done 2026-12-07: the pages are public.
    Test the submit page with a few real screenshots first (full-screen character select, unascended, HC/SSF) and check the GitHub issue form pre-fills the dropdowns.
-3. Add the page to `nav` and `sidebar` in `.vitepress/config.mts`, and a home feature card in `index.md`.
+3. ~~Add the page to `nav`, `sidebar` and the home page.~~ Done 2026-12-07 (nav, a "Guild" sidebar group, and a home page tab).
 4. Replace the placeholder Discord link in `config.mts` (the page tells members to post in `#leaderboard`).
 5. Create a `leaderboard` label on GitHub so issue-form submissions are tagged.
 6. Netlify: turn on form detection (Project configuration > Forms), deploy, and check the `leaderboard` form appears. Optionally add a submission notification (email or Slack) under Forms > Submission notifications. Send one test submission and add it with `leaderboard:add --netlify`.
