@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17",
+  "fetchedAt": "2026-12-24",
   "versions": [
     {
       "version": "0.1.0",
@@ -272,6 +272,10 @@
     {
       "version": "1.0.0c",
       "releaseDate": "2026-12-16 00:00:00"
+    },
+    {
+      "version": "1.0.1",
+      "releaseDate": "2026-12-23 00:00:00"
     }
   ],
   "notesUrls": {
